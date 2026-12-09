@@ -6,13 +6,14 @@
 > **Scope**: describes one single-machine deployment. Configuration, data and integration for a specific organisation are delivered separately and are not promised here.
 > **Figures**: change with use; confirm against the latest on-site check before quoting them externally.
 > **Maintenance**: updated irregularly — when a capability changes at the level of *have / don't have* or *can / can't*, and before any external submission; each update ends with the three check numbers (main body covered / appended judged / appended unjudged).
+> **Public edition notice** — This is a desensitized public edition. Some capabilities and results cannot be reproduced or verified here; desensitization may cause information loss.
 
 ## How to read
 
 - **Leadership / external readers**: read Sections I–III only, about five minutes.
 - **Looking up one capability**: use the scenario index in Section IV, or go straight to Chapters V–XVII.
 - **Judging risk**: read the "Boundary" column first, then Appendix A. The boundary is the other half of the capability.
-- **What not to do**: do not read the 238 rows cover to cover. It is a reference, not a briefing.
+- **What not to do**: do not read the roughly 270 rows cover to cover. It is a reference, not a briefing.
 
 ---
 
@@ -133,7 +134,7 @@ The change is not "writing faster". It is four things:
 | 6.16 | Unified lookup | deep research follows a fixed order: background → history → library, with sources labelled | all three are local, so no extra cost | M13 |
 | 6.17 | Supersession | distinguishes conclusions that have been replaced | superseded conclusions remain searchable | M14 |
 | 6.18 | Source composition | summaries mark what came from the user and what the system inferred | informative only; behaviour unchanged | M15 |
-| 6.19 | Usage health | tracks whether the system actually consulted memory when it should have | household accounts are not alerted separately; folded into the daily brief | M16 |
+| 6.19 | Usage health | tracks whether the system actually consulted memory when it should have | sub-accounts are not alerted separately; folded into the daily brief | M16 |
 | 6.20 | Material partitioning | analysis, audit and inbox are kept as separate zones, all searchable | migration copies, never touches originals | M17 |
 | 6.21 | Capacity display | shows how much room remains | display only, no intervention | M18 |
 | 6.22 | Associative memory | extracts observations from each exchange, builds a picture of people and matters, supports follow-up questions | stored locally, not uploaded | M20 |
@@ -163,7 +164,7 @@ The change is not "writing faster". It is four things:
 | 7.14 | Evidence before change | before deciding to fix something, first establishes statistically that the problem is real | no data, no conclusion | T24 |
 | 7.15 | Pre-change reminder | detects whether this turn touches processes or rules, and appends a checklist | self-suppresses after repeated identical cases, to avoid nagging | T36 |
 | 7.16 | Travel planning | audits an existing itinerary on four layers, or generates one; delivers an offline-openable page | transport and lodging details are marked as unverified | T134 |
-| 7.17 | Long-horizon study plan | a week-by-week study and practice plan with reminders; the pace can be adjusted at any time | the parent confirms the content; the system does not set the pace | T63 |
+| 7.17 | Long-horizon study plan | a week-by-week study and practice plan with reminders; the pace can be adjusted at any time | the user confirms the content; the system does not set the pace | T63 |
 | 7.18 | Sector playbook | a packaged way of working for one sector, from selection and content to placement, applied straight to a live project | a method framework; landing decisions stay with the business owner | T132 |
 | 7.19 | Intelligence analysis | grades sources by reliability, offers competing explanations and states what would falsify each | conclusions use likelihood wording, never certainty | C29 |
 | 7.20 | Compliance playbook | organises security-grading, cryptographic assessment and risk work by standard clause and concludes clause by clause | citations must name the standard and its year | C28 |
@@ -243,7 +244,7 @@ The change is not "writing faster". It is four things:
 |---|---|---|---|---|
 | 11.01 | Daily brief | yesterday's summary, backup status, job health, account balance and open items, delivered in one push | nothing is filtered; judging importance is the reader's job | A01 |
 | 11.02 | Overnight analysis | long analysis and blind-spot review while the person sleeps, conclusions ready in the morning | needs a clear question from the night before, or the output is generic | A02 |
-| 11.03 | Scheduled reminders | five fixed categories: work, family, anniversaries, health, errands | public holidays skipped by calendar; make-up workdays run | A03 |
+| 11.03 | Scheduled reminders | four fixed categories: errands, scheduling, health, accounts | public holidays skipped by calendar; make-up workdays run | A03 |
 | 11.04 | Multiple backups | four independent backup chains, each a fallback for the others, fully automatic | alerts only on failure; deleting a backup needs explicit confirmation | A04 |
 | 11.05 | Automatic filing of new material | new material organised and made searchable as it arrives | triggered on arrival, not by a nightly full scan | A05 |
 | 11.06 | Daily profile refresh | extracts new facts from yesterday's exchanges and updates the user picture | each account updates independently | A06 |
@@ -339,7 +340,7 @@ The change is not "writing faster". It is four things:
 | 14.05 | Daily compliance scan | daily scan of outputs: path leakage, contaminated material, naming violations, inconsistent settings | silent on pass, alert on violation | S05 |
 | 14.06 | Approval boundary | high-risk actions wait for a human click, graded by risk | confirmation appears on this device only | S06 |
 | 14.07 | Garbled-text detection | detects replacement characters (encoding boundary errors) on write | does not know the original character; reports, never auto-fixes | S07 |
-| 14.08 | Conclusion fact-check | extracts claims after each turn and compares them with existing records | about ¥25 a month; compares against internal records only | S08 |
+| 14.08 | Conclusion fact-check | extracts claims after each turn and compares them with existing records | a small usage cost; compares against internal records only | S08 |
 | 14.09 | Enforcer registry | every gate, hook and verification script registered in one place, liveness checked daily | registration is not proof of effect; the check is | S09 |
 | 14.10 | Hook practice rules | three rules from experience, preventing silent failure | rules, not mechanisms; review is the fallback | S10 |
 | 14.11 | Pre-publication sweep | four steps: layered wordlists, dual checking, history handling, real-case removal | deleting a file does not clear history | S11 |
@@ -419,7 +420,7 @@ The change is not "writing faster". It is four things:
 | 17.03 | Profile synchronisation | one side is authoritative; the other syncs periodically; conflicts go to a person | syncs the profile only, not all content | P03 |
 | 17.04 | Procedure sync across accounts | compare before copying: grade the differences → overwrite or patch → two-person review | never blind-overwrites, so local customisation survives | P04 |
 | 17.05 | Procedure review | personal finding → peer review → owner approval → shared library | needs several people; a single-user case degrades to self-review | P05 |
-| 17.06 | Separate entry per family member | each member has their own entry and sign-in, with independent conversations | one machine is shared | T178 |
+| 17.06 | Separate entry per user | each user has their own entry and sign-in, with independent conversations | one machine is shared | T178 |
 | 17.07 | Per-member libraries | each member's material is stored and searched in its own library, never mixed | each needs its own upkeep | T196 |
 
 ---
@@ -487,7 +488,7 @@ Listed so that coverage can be verified; they are not current capabilities:
 
 ---
 
-**Prepared by**: the operator of this deployment · **Review**: pending · **Classification**: internal until the recipient scope is confirmed.
+**Prepared by**: the operator of this deployment · **Review**: pending · **Classification**: public edition.
 
 **How to cite**: capability statements here trace back to specific entries in an internal ledger. No personal identifiers, device addresses or internal paths appear in this document.
 

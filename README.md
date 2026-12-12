@@ -19,11 +19,12 @@
 
 ## 仓库
 
-| 仓库 | 内容 |
-|---|---|
-| [qing-plugins](https://github.com/ohtokaah-sys/qing-plugins) | 网关层机械门禁插件集（9 个包，含测试与 CI） |
-| [hermes-qing](https://github.com/ohtokaah-sys/hermes-qing) | 上下文工程架构说明与补丁清单 |
-| [knowledge-base](https://github.com/ohtokaah-sys/knowledge-base) | 方法论文章（发布隐私审计、门禁设计等） |
-| [dsh-plugins](https://github.com/ohtokaah-sys/dsh-plugins) | 会话编排与记忆分层插件 |
+| 仓库 | 内容 | 先看哪个 |
+|---|---|---|
+| [hermes-progressive-disclosure](https://github.com/ohtokaah-sys/hermes-progressive-disclosure) | 上下文工程案例：239KB → 34KB 的做法、数字与代码片段 | ← 建议从这里进 |
+| [qing-plugins](https://github.com/ohtokaah-sys/qing-plugins) | 网关层机械门禁插件集（9 个包，含测试与 CI） | 想看代码 |
+| [hermes-qing](https://github.com/ohtokaah-sys/hermes-qing) | 为什么这么设计：三条命题 + 32 处定制点 | 想看判断 |
+| [knowledge-base](https://github.com/ohtokaah-sys/knowledge-base) | 方法论文章（发布隐私审计、门禁设计等） | 想看方法 |
+| [dsh-plugins](https://github.com/ohtokaah-sys/dsh-plugins) | 会话编排与记忆分层插件 | 早期实现 |
 
 早期 9 个单插件仓库已迁移至 `qing-plugins`，旧仓仅作归档。

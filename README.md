@@ -43,4 +43,4 @@
 | [knowledge-base](https://github.com/ohtokaah-sys/knowledge-base) | 方法论文章（发布隐私审计、门禁设计等） | 想看方法 |
 | [dsh-plugins](https://github.com/ohtokaah-sys/dsh-plugins) | 会话编排与记忆分层插件 | 早期实现 |
 
-早期 9 个单插件仓库已迁移至 `qing-plugins`，旧仓仅作归档。
+早期 9 个单插件仓库已合并至 `qing-plugins`（`packages/` 下）；原仓已设为**私有**（其中 `hermes-plugin-system-prompt-stability` 已删除），匿名访问一律 404，不再对外可访问。

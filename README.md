@@ -2,6 +2,8 @@
 
 > **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
 > Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
+> **账号显示名口径**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已全部为 `ohtok@users.noreply.github.com`，不含真实邮箱。
+> Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with `ohtok@users.noreply.github.com`; no real email address appears.
 
 **是什么**：一套跑了 8 个月的单人 AI 工作系统的能力清单。
 **解决什么问题**：回答「这套东西现在能干什么、哪些干不了、边界在哪」——不用读实现，也不用相信自我评价，每条能力都指回它做过的事。

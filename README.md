@@ -2,14 +2,16 @@
 
 > **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
 > Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
-> **账号显示名口径**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已全部为 `ohtok@users.noreply.github.com`，不含真实邮箱。
-> Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with `ohtok@users.noreply.github.com`; no real email address appears.
 
-**是什么**：一套跑了 8 个月的单人 AI 工作系统的能力清单。
+## 这是什么
+
+一套常驻的 AI 工作系统：读材料、出成品、跨月记事、按时自己干活。
+
 **解决什么问题**：回答「这套东西现在能干什么、哪些干不了、边界在哪」——不用读实现，也不用相信自我评价，每条能力都指回它做过的事。
-**凭什么可信**：每条能力都附「怎么算成功 / 什么情况会失败」，并标出证据强弱；做不到的部分直接写成限制，不藏进附录。
 
-## 5 分钟能跑的三个东西
+**怎么读证据**：每条能力都附「怎么算成功 / 什么情况会失败」，并标出证据强弱；做不到的部分直接写成限制，不藏进附录。
+
+## 5 分钟怎么跑（从零克隆到出结果）
 
 不用先读完下面两份文档：三个公开仓各有一条命令，从零克隆到出结果，都在 5 分钟内。
 
@@ -45,28 +47,30 @@ git clone --depth 1 https://github.com/ohtokaah-sys/hermes-capability-forest && 
 
 期望末行：`SUMMARY cm01 pass=11 fail=0 of 11`，RC=0。
 
-> **公开边界**（先说清不给你什么）：不含源码与实现细节；不含凭据/客户信息/内部系统名；不含可复现实验环境；**不可复现**：86.5 亿 token / 97.54% 缓存命中等绝对数字（依赖单台生产机账目）、具体交付物与客户场景。
+## 能干什么
 
-一套常驻的 AI 工作系统：读材料、出成品、跨月记事、按时自己干活。下面两份文档只回答三件事——**能做什么、做到什么程度、边界在哪**；不写实现，不写过程。
+下面两份文档只回答三件事——**能做什么、做到什么程度、边界在哪**；不写实现，不写过程。
 
 | 版本 | 文档 | 规模 |
 |---|---|---|
 | 中文（完整） | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 个能力类别 · 约 270 条明细 · 14 类已知限制 |
 | English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 270 entries · boundaries stated per row |
 
-**数字（2026-10-28 口径，脱敏后不可复现）**：单月 **86.5 亿 token**；缓存命中 **97.54%**；单人月省约 **4,600 万 token**。这组数来自一台具体生产机的账目，公开版不含原始账目，无法在此环境重现。
+**做到什么程度（2026-10-28 口径，脱敏后不可复现）**：单月 **86.5 亿 token**；缓存命中 **97.54%**；单人月省约 **4,600 万 token**。这组数是全仓唯一的绝对数字口径，来自一台具体生产机的账目；公开版不含原始账目，无法在此环境重现，别处不再复述。
 
-> **已知限制**（先写在这，不在附录角落）：多账号隔离属应用层；消息通道需对方先联系过；部分安卓机型无系统级推送；长任务保活不证明有进展。
+## 不能干什么
 
-> **覆盖口径**：每一条能力都能对应到它做过的事；做不到的部分直接写成限制。
+> **公开边界**（先说清不给你什么）：不含源码与实现细节；不含凭据 / 客户信息 / 内部系统名；不含可复现实验环境；**不可复现**：绝对数字（按上节口径）、具体交付物与客户场景。
 
-## 谁该用 / 谁不该用
+**已知限制**（先写在这，不在附录角落）：多账号隔离属应用层；消息通道需对方先联系过；部分安卓机型无系统级推送；长任务保活不证明有进展。
 
-**谁该用**：想要一个长期运行、能记住跨月上下文和规矩的个人助理的人；已经在用 Agent 但被「规则越写越长、越长越不守」困住、想借鉴压缩与门禁做法的人；需要向别人解释「这套东西能干什么、边界在哪」、要一张现成对照表的人。
+**谁不该用**：要装完即用的聊天助手——本仓只有能力快照，没有可运行的产品；要做多租户或团队级 Agent 平台——这里的门禁与记忆是单机单人形态，没有租户隔离；要合规审计报告或等保/密评材料——本仓不给合规结论，也不含审计证据链；指望数字对上自己环境——那组数来自一台具体机器，换环境不可复现。
 
-**谁不该用**：要装完即用的聊天助手——本仓只有能力快照，没有可运行的产品；要做多租户或团队级 Agent 平台——这里的门禁与记忆是单机单人形态，没有租户隔离；要合规审计报告或等保/密评材料——本仓不给合规结论，也不含审计证据链；指望数字对上自己环境——86.5 亿 token、97.54% 缓存命中来自一台具体机器，换环境不可复现。
+## 谁该用
 
-## 仓库
+想要一个长期运行、能记住跨月上下文和规矩的个人助理的人；已经在用 Agent 但被「规则越写越长、越长越不守」困住、想借鉴压缩与门禁做法的人；需要向别人解释「这套东西能干什么、边界在哪」、要一张现成对照表的人。
+
+## 证据在哪
 
 下列 9 个仓是本账号当前**全部公开仓**（`gh repo list ohtokaah-sys --visibility public` 现读，2026-12-15）。状态口径只有三条，写死在这里：**现役** = 2026-12 仍有提交、且 README 没有退役自述；**归档** = GitHub `archived=true`（只读保留）；**早期实现** = 本仓早期表里自述为早期、此后不再更新。判不了的不猜——本表 9 行，没有「未标」项。
 
@@ -82,4 +86,33 @@ git clone --depth 1 https://github.com/ohtokaah-sys/hermes-capability-forest && 
 | [dsh-plugins](https://github.com/ohtokaah-sys/dsh-plugins) | 会话编排与记忆分层插件 | 早期实现 | 早期实现 |
 | [hermes-memory-architecture](https://github.com/ohtokaah-sys/hermes-memory-architecture) | 记忆架构说明：渐进披露摘要注入 + 约束守门 | 想看记忆 | 归档 |
 
+上表怎么来的，可自己复跑（本机 `gh 2.45.0`，2026-12-15 实测）：
+
+```bash
+gh repo list ohtokaah-sys --visibility public --limit 100 | wc -l
+# → 9
+```
+
+实测回显（只截仓库名列，顺序与 gh 返回一致）：
+
+```
+ohtokaah-sys/qing-plugins
+ohtokaah-sys/hermes-capability-forest
+ohtokaah-sys/hermes-qing
+ohtokaah-sys/ohtokaah-sys
+ohtokaah-sys/ppt-master-kit
+ohtokaah-sys/hermes-progressive-disclosure
+ohtokaah-sys/knowledge-base
+ohtokaah-sys/dsh-plugins
+ohtokaah-sys/hermes-memory-architecture
+```
+
+**版本前提**：`--visibility` 自 **gh 2.28** 起支持（2.28 之前没有这个参数，旧教程用裸布尔开关 `public` 的写法已被废弃、会打 deprecation 警告）；照旧教程抄会得到警告或失败，以 `--visibility public` 为准。
+
 早期 9 个单插件仓库已合并至 `qing-plugins`（`packages/` 下）；原仓一律保持**私有 + archived**（含 `hermes-plugin-system_prompt_stability`，未删除，仅归档，匿名访问一律不通），不再对外维护。
+
+## 脱敏口径
+
+**账号显示名**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已全部为 `ohtok@users.noreply.github.com`，不含真实邮箱。
+
+Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with `ohtok@users.noreply.github.com`; no real email address appears.

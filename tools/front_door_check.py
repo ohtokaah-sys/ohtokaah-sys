@@ -17,12 +17,22 @@
   PASS no-number 命令 RC=0，期望段没写数字（只写 rc: 0 / partial: false 之类）
   PASS ok        有期望数字，且全部相符
 
+网络抖动不算命令写错：命令失败且输出命中 GnuTLS / TLS connection / Could not resolve
+host / Failed to connect / timed out 时，隔 4s 重试一次（`--retries 1` 默认），输出里标
+`retry=1` 让人看得出是抖动；重试后仍然失败才 FAIL run——网络错**不会**降级成
+skip/pass，红就是红。（不重试的话 CI 会天天因抖动红，最后一定有人加
+continue-on-error 把闸关掉。）
+
 不执行的东西（记为 skip，不算 fail）：
   * 含 rm/sudo/curl/wget/cp/mv/chmod/chown/pip/apt、写绝对路径或 ~/$HOME 的块
     —— 不执行外部下载，也不动本机文件（README 里给读者抄的安装片段属于此类）；
   * 不以 git clone / python3 / bash 开头的块（gh、make、$ 开头的示例输出等）；
   * 块里没有 git clone 的「片段块」——它假定读者已经在仓里，
     在空目录跑必然假红，跳过并写明理由。
+
+跨仓 README（例如 qing-plugins/README.md）由**各自仓的 CI** 负责；本仓默认目标里
+带上它，只是为了本地联调时能一键复核别仓的前门命令。本仓没有那个文件时只打一行
+NOTE，不算 fail——不是漏扫，是分工。
 
 用法（在仓根执行；也可以用 python3 tools/ 下的脚本路径直接跑）：
 
@@ -44,6 +54,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 DEFAULT_TARGETS = ["README.md", os.path.join("qing-plugins", "README.md")]
 
@@ -170,6 +181,24 @@ def sanitized_env():
     return env
 
 
+# 网络类抖动：命令失败但输出命中这些字样 ⇒ 重试一次（不是命令写错）。
+# 宁可多跑一遍，也不要把抖动报成 FAIL run——否则 CI 天天红，最后一定有人加
+# continue-on-error 把闸关掉。重试后仍红才是真红，不许降级成 skip/pass。
+NET_ERROR_RE = re.compile(
+    r"GnuTLS|TLS connection|Could not resolve host|Failed to connect|timed out"
+)
+RETRY_BACKOFF = 4.0  # 秒，重试间隔（3–5s 之间）
+
+
+def net_error(rc, out, err):
+    """失败且输出像网络问题 ⇒ 返回命中的字样；其余（含超时/起不来）返回 None。"""
+    if rc is None or rc == 0:
+        return None
+    blob = (out or "") + "\n" + (err or "")
+    m = NET_ERROR_RE.search(blob)
+    return m.group(0) if m else None
+
+
 def expect_numbers(text):
     """期望段里的数字：同名键取**首次**出现（先写的主口径覆盖后写的举例）。"""
     out = {}
@@ -269,7 +298,24 @@ def last_line(text):
     return lines[-1].strip() if lines else ""
 
 
-def check_block(block, timeout, keep):
+def run_with_retry(block, timeout, keep, retries):
+    """跑一块；失败且像网络抖动则重试（默认 1 次）。返回 (rc, out, err, 重试次数, 网络字样)。"""
+    rc, out, err = run_block(block, timeout, keep)
+    hit = net_error(rc, out, err)
+    used = 0
+    while hit and used < retries:
+        used += 1
+        print(
+            "        retry %d/%d after network error (%s) — %.0fs 后重跑"
+            % (used, retries, hit, RETRY_BACKOFF)
+        )
+        time.sleep(RETRY_BACKOFF)
+        rc, out, err = run_block(block, timeout, keep)
+        hit = net_error(rc, out, err)
+    return rc, out, err, used, hit
+
+
+def check_block(block, timeout, keep, retries=1):
     """返回 (status, detail_dict)。status ∈ ok / no-number / run / drift / skip。"""
     script = block.script
     if not script:
@@ -288,18 +334,23 @@ def check_block(block, timeout, keep):
     if "git clone" not in script:
         return "skip", {"reason": "not-self-contained"}
 
-    rc, out, err = run_block(block, timeout, keep)
+    rc, out, err, retries_used, net_hit = run_with_retry(block, timeout, keep, retries)
     if err or rc is None or rc != 0:
-        return "run", {
+        detail = {
             "rc": rc,
             "error": err,
             "tail": last_line(out),
+            "retry": retries_used,
         }
+        if net_hit:
+            detail["net_error"] = net_hit
+        return "run", detail
 
     want = expect_numbers(block.expect_text)
     got, summary_line = measured_numbers(out, rc)
     detail = {
         "rc": rc,
+        "retry": retries_used,
         "expect": want,
         "measured": {k: v for k, v in got.items() if k in ("pass", "fail", "skip", "total", "of", "rc")},
         "summary_line": (summary_line or "")[:200],
@@ -334,6 +385,10 @@ def fmt_detail(detail):
     bits = []
     if detail.get("error"):
         bits.append("error=%s" % detail["error"])
+    if detail.get("retry"):
+        bits.append("retry=%d" % detail["retry"])
+    if detail.get("net_error"):
+        bits.append("net_error=%s" % detail["net_error"])
     if detail.get("rc") is not None:
         bits.append("rc=%s" % detail["rc"])
     if detail.get("measured"):
@@ -349,6 +404,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="README 前门命令的数字闸（真跑 + 比数字）")
     ap.add_argument("files", nargs="*", help="要扫的 README；默认 README.md 与 qing-plugins/README.md")
     ap.add_argument("--timeout", type=int, default=120, help="单条命令超时秒数（默认 120；60 = 严格口径）")
+    ap.add_argument("--retries", type=int, default=1, help="网络类失败的重试次数（默认 1 次；0 = 不重试）")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--keep", action="store_true", help="保留临时目录（排障用）")
     args = ap.parse_args(argv)
@@ -368,7 +424,7 @@ def main(argv=None):
         for block in parse_blocks(path):
             if not block.script.strip():
                 continue
-            status, detail = check_block(block, args.timeout, args.keep)
+            status, detail = check_block(block, args.timeout, args.keep, args.retries)
             rec = {
                 "file": display,
                 "line": block.line_no,
@@ -414,7 +470,7 @@ def main(argv=None):
         if detail:
             print("        " + detail)
     for target in missing:
-        print("NOTE missing-file     %s（不在本仓，可用参数指定路径）" % target)
+        print("NOTE missing-file     %s（跨仓 README 由各自仓的 CI 负责；可用参数指定路径）" % target)
     if skipped:
         reasons = {}
         for rec in skipped:

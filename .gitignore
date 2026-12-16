@@ -1,1 +1,5 @@
 *.bak.s2d-*
+
+# Python 缓存（tools/ 里的闸会生成）
+__pycache__/
+*.pyc

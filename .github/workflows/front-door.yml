@@ -1,0 +1,26 @@
+name: front-door
+
+# README 里每条「跑这条命令会打印 N」都要真跑一遍，数字对不上就是红的。
+# 不做 continue-on-error：跑不起来（RC≠0/超时）和数字漂移都是失败。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  numbers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: README 前门命令（真跑 + 比数字）
+        run: python3 tools/front_door_check.py

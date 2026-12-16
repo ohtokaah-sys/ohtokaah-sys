@@ -1,15 +1,6 @@
 # 能力快照 · Capability snapshot
 
-> **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
-> Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
-
-## 这是什么
-
-一套常驻的 AI 工作系统：读材料、出成品、跨月记事、按时自己干活。
-
-**解决什么问题**：回答「这套东西现在能干什么、哪些干不了、边界在哪」——不用读实现，也不用相信自我评价，每条能力都指回它做过的事。
-
-**怎么读证据**：每条能力都附「怎么算成功 / 什么情况会失败」，并标出证据强弱；做不到的部分直接写成限制，不藏进附录。
+一个人在自己的机器上、给家里 6 个人用的日常系统里，把这套门禁与上下文工程跑了一年多；这些仓是其中能公开的部分。没有团队、没有公司资源、没有外部采用。
 
 ## 5 分钟怎么跑（从零克隆到出结果）
 
@@ -46,6 +37,37 @@ git clone --depth 1 https://github.com/ohtokaah-sys/hermes-capability-forest && 
 ```
 
 期望末行：`SUMMARY cm01 pass=11 fail=0 of 11`，RC=0。
+
+## 你想看什么
+
+| 你想看什么 | 一句话回答 | 去哪看 |
+|---|---|---|
+| 这到底是什么 | 装在网关 hook 层的机械门禁 + 上下文工程实践，跑在真实个人系统上 | 本页「这是什么」 |
+| 能不能接进我的栈 | 绑定 Hermes hook 协议；换框架要重写接入层，成本与解耦路线写在 qing-plugins README | 那条「绑定与迁移」 |
+| 要接手/排障 | 一条命令、出 bug 先 clone `qing-plugins`、依赖关系见一行图 | 本页命令块 / 依赖图 |
+| 这套方法值不值得借鉴 | 值得借的是判据/证据/失败关闭的做法，不是这些具体规则 | `hermes-qing` 的方法论页 |
+
+## 仓库依赖
+
+```
+qing-plugins（门禁实现·主仓）
+  ├─ hermes-progressive-disclosure（上下文层，独立）
+  ├─ hermes-capability-forest（证据层，引用 qing 的判据）
+  ├─ hermes-qing（方法论 + 跨仓快照，依赖 qing 的 main）
+  ├─ hermes-memory-architecture / knowledge-base / ppt-master-kit（相互独立）
+  └─ ohtokaah-sys（本页：能力快照）
+```
+
+> **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
+> Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
+
+## 这是什么
+
+一套常驻的 AI 工作系统：读材料、出成品、跨月记事、按时自己干活。
+
+**解决什么问题**：回答「这套东西现在能干什么、哪些干不了、边界在哪」——不用读实现，也不用相信自我评价，每条能力都指回它做过的事。
+
+**怎么读证据**：每条能力都附「怎么算成功 / 什么情况会失败」，并标出证据强弱；做不到的部分直接写成限制，不藏进附录。
 
 ## 能干什么
 

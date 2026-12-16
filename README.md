@@ -29,13 +29,13 @@ git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plug
 
 ### 2. 整仓 CI 汇总 · qing-plugins
 
-一条命令吐出 18 项检查的结果，stdout 只有一段 JSON（结构化、可直接给机器读）。
+一条命令吐出**当前全部**检查的结果（条数以命令现读为准），stdout 只有一段 JSON（结构化、可直接给机器读）。
 
 ```bash
 git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
 ```
 
-期望末段：`"summary": {"pass": 18, "fail": 0, "skip": 0, "total": 18}, "rc": 0, "partial": false}`，RC=0。
+期望末段：`"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`，RC=0；**条数不钉死**（`tools/ci_entry.py --json` 现读 `total`，加一项检查不该让这一行过期）。
 
 ### 3. 能力证据跑一遍 · hermes-capability-forest
 

@@ -17,16 +17,15 @@
   PASS no-number 命令 RC=0，期望段没写数字（只写 rc: 0 / partial: false 之类）
   PASS ok        有期望数字，且全部相符
 
-克隆缓存：同一次运行里，每个远端 URL 只真正 clone 一次（拉进临时缓存目录），后续
-块用 git 的 url.<缓存>.insteadOf 就地改写——命令文本一个字不改，但网络操作从「每块
-一次」降到「每个 URL 一次」。README 里块 1、块 2 都拉同一个仓时，实测抖动概率因此
-降下来（同一条 clone 在前一块 TLS 失败、后一块却成功，就是这么来的）。
+重试与 CI 兜底：脚本内每次失败按 `--attempts`（默认 3 次尝试，退避 3s、6s）重跑；
+CI 里再把整条闸跑两遍（`… || …`），两遍都红才算红——脚本内的重试管单块抖动，
+CI 的两遍管「整轮都在抖」。两者都不动判定口径：真错两遍都会红。
 
 重试：命令失败且属网络类（GnuTLS / TLS connection / Could not resolve host /
 Failed to connect / timed out，含超时）或拉取类（Repository not found / not found /
-authentication failed / 403 / 429 / 5xx）时，按 `--attempts`（默认 3 次尝试，退避
-3s、6s）重跑；输出里标 `attempts=N`，让人一眼分清「一次就成」和「重试才成」。
-尝试用尽仍失败才 FAIL run——网络错**不会**降级成 skip/pass，红就是红。（不重试的
+authentication failed / 403 / 429 / 5xx）时才重跑；输出里标 `attempts=N`，让人一眼
+分清「一次就成」和「重试才成」。尝试用尽仍失败才 FAIL run——网络错**不会**降级成
+skip/pass，红就是红。（不重试的
 话 CI 会天天因抖动红，最后一定有人加 continue-on-error 把闸关掉。）
 
 不执行的东西（记为 skip，不算 fail）：
@@ -54,7 +53,6 @@ NOTE，不算 fail——不是漏扫，是分工。
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -199,7 +197,6 @@ FETCH_ERROR_RE = re.compile(
     r"Repository not found|not found|authentication failed|403 Forbidden|\b429\b|\b50[0-9]\b"
 )
 RETRY_SLEEPS = (3.0, 6.0)  # 第 1 次重试前 3s，第 2 次前 6s
-URL_RE = re.compile(r"(?:https?|ssh|git)://[^\s'\"`;&|]+|git@[^\s'\"`;&|]+")
 
 
 def retry_reason(rc, out, err):
@@ -213,88 +210,6 @@ def retry_reason(rc, out, err):
         return None
     m = FETCH_ERROR_RE.search(blob)
     return ("fetch", m.group(0)) if m else None
-
-
-def find_urls(script):
-    """块里出现的远端 URL（去重、保序）。"""
-    return list(dict.fromkeys(URL_RE.findall(script)))
-
-
-class CloneCache:
-    """本轮内同一 URL 只真正 clone 一次。
-
-    README 里几个块常 clone 同一个仓；每块各拉一次 = 把网络抖动概率放大 N 倍
-    （实测：同一条 clone 在前一块 TLS 失败、后一块成功）。这里先把仓拉到缓存
-    目录（一次网络操作），再用 git 的 url.<缓存>.insteadOf 把命令里的原 URL
-    就地改写到缓存——命令文本一个字不改，跑的还是 README 里那条。
-    """
-
-    def __init__(self, root, attempts, timeout):
-        self.root = root
-        self.attempts = attempts
-        self.timeout = timeout
-        self.ready = {}   # url -> 缓存目录
-        self.failed = {}  # url -> (rc, out, reason)
-        self.network_clones = 0
-
-    def ensure(self, url):
-        """返回 (ok, attempts_used, out, rc, reason)。ok=False ⇒ 调用方直接 FAIL run。"""
-        if url in self.ready:
-            return True, 0, "", 0, None
-        if url in self.failed:
-            rc, out, reason = self.failed[url]
-            return False, 0, out, rc, reason
-        dest = os.path.join(self.root, hashlib.sha1(url.encode("utf-8")).hexdigest()[:16])
-        rc, out, reason, used = None, "", None, 0
-        while used < self.attempts:
-            used += 1
-            shutil.rmtree(dest, ignore_errors=True)
-            self.network_clones += 1
-            rc, out = _git_clone(url, dest, self.timeout)
-            if rc == 0:
-                break
-            reason = retry_reason(rc, out, None)
-            if used < self.attempts and reason:
-                delay = RETRY_SLEEPS[min(used - 1, len(RETRY_SLEEPS) - 1)]
-                print(
-                    "        clone-cache attempt %d/%d failed (%s:%s) — %.0fs 后重试"
-                    % (used, self.attempts, reason[0], reason[1], delay)
-                )
-                time.sleep(delay)
-        if rc == 0:
-            self.ready[url] = dest
-            return True, used, out, 0, None
-        self.failed[url] = (rc, out, reason)
-        return False, used, out, rc, reason
-
-    def env(self):
-        """已缓存的 URL 全部改写到本地（insteadOf，命令文本不动）。"""
-        env = sanitized_env()
-        items = list(self.ready.items())
-        if items:
-            env["GIT_CONFIG_COUNT"] = str(len(items))
-            for i, (url, dest) in enumerate(items):
-                env["GIT_CONFIG_KEY_%d" % i] = "url.file://%s.insteadOf" % dest
-                env["GIT_CONFIG_VALUE_%d" % i] = url
-        return env
-
-
-def _git_clone(url, dest, timeout):
-    try:
-        proc = subprocess.run(
-            ["git", "clone", "--depth", "1", url, dest],
-            cwd=os.path.dirname(dest),
-            env=sanitized_env(),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            timeout=timeout,
-        )
-        return proc.returncode, proc.stdout.decode("utf-8", "replace")
-    except subprocess.TimeoutExpired as exc:
-        head = (exc.stdout or b"").decode("utf-8", "replace")
-        return None, head + "\nfatal: timed out after %ss" % timeout
-    except Exception as exc:  # 起不来也算失败，交上层判
-        return None, "spawn error: %s" % exc
 
 
 def expect_numbers(text):
@@ -418,7 +333,7 @@ def run_with_retry(block, timeout, keep, attempts, env=None):
     return rc, out, err, used, reason
 
 
-def check_block(block, timeout, keep, cache):
+def check_block(block, timeout, keep, attempts):
     """返回 (status, detail_dict)。status ∈ ok / no-number / run / drift / skip。"""
     script = block.script
     if not script:
@@ -437,23 +352,7 @@ def check_block(block, timeout, keep, cache):
     if "git clone" not in script:
         return "skip", {"reason": "not-self-contained"}
 
-    # 先把块里的远端仓拉进本轮缓存（同一 URL 全场只拉一次），再用 insteadOf 本地跑
-    for url in find_urls(script):
-        ok, warm_used, warm_out, warm_rc, warm_reason = cache.ensure(url)
-        if not ok:
-            detail = {
-                "rc": warm_rc,
-                "attempts": warm_used,
-                "tail": last_line(warm_out),
-                "error": "clone cache 建不起来（网络/仓不可用）",
-            }
-            if warm_reason:
-                detail[warm_reason[0] + "_error"] = warm_reason[1]
-            return "run", detail
-
-    rc, out, err, attempts_used, hit = run_with_retry(
-        block, timeout, keep, cache.attempts, cache.env()
-    )
+    rc, out, err, attempts_used, hit = run_with_retry(block, timeout, keep, attempts)
     if err or rc is None or rc != 0:
         detail = {
             "rc": rc,
@@ -521,14 +420,6 @@ def fmt_detail(detail):
     return "  ".join(bits)
 
 
-def release_cache(root, keep):
-    """收尾清克隆缓存；--keep 时留着排障。"""
-    if keep:
-        print("KEPT clone cache %s" % root, file=sys.stderr)
-        return
-    shutil.rmtree(root, ignore_errors=True)
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description="README 前门命令的数字闸（真跑 + 比数字）")
     ap.add_argument("files", nargs="*", help="要扫的 README；默认 README.md 与 qing-plugins/README.md")
@@ -538,13 +429,12 @@ def main(argv=None):
         help="网络/拉取类失败的尝试总次数（默认 3，退避 3s、6s；1 = 一次就红）",
     )
     ap.add_argument("--json", action="store_true", help="输出 JSON")
-    ap.add_argument("--keep", action="store_true", help="保留临时目录与克隆缓存（排障用）")
+    ap.add_argument("--keep", action="store_true", help="保留临时目录（排障用）")
     args = ap.parse_args(argv)
 
     root = os.getcwd()
     targets = args.files or DEFAULT_TARGETS
-    cache_root = tempfile.mkdtemp(prefix="front-door-cache-")
-    cache = CloneCache(cache_root, max(1, args.attempts), args.timeout)
+    attempts = max(1, args.attempts)
 
     records = []
     skipped = []
@@ -558,7 +448,7 @@ def main(argv=None):
         for block in parse_blocks(path):
             if not block.script.strip():
                 continue
-            status, detail = check_block(block, args.timeout, args.keep, cache)
+            status, detail = check_block(block, args.timeout, args.keep, attempts)
             rec = {
                 "file": display,
                 "line": block.line_no,
@@ -584,11 +474,6 @@ def main(argv=None):
             "blocks": records,
             "skipped": skipped,
             "missing_files": missing,
-            "clone_cache": {
-                "network_clones": cache.network_clones,
-                "reused_urls": list(cache.ready.keys()),
-                "failed_urls": list(cache.failed.keys()),
-            },
             "summary": {
                 "pass": n_pass,
                 "fail": n_fail,
@@ -600,7 +485,6 @@ def main(argv=None):
             "summary_line": summary_line,
         }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
-        release_cache(cache_root, args.keep)
         return 1 if n_fail else 0
 
     for rec in runs:
@@ -620,7 +504,6 @@ def main(argv=None):
         for rec in skipped:
             print("        skip %-18s %s:%d" % (rec["detail"].get("reason", "?"), rec["file"], rec["line"]))
     print(summary_line)
-    release_cache(cache_root, args.keep)
     return 1 if n_fail else 0
 
 

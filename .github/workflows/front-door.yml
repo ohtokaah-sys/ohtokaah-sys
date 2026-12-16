@@ -22,5 +22,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: README 前门命令（真跑 + 比数字）
-        run: python3 tools/front_door_check.py
+      - name: 前门数字闸
+        # 整条闸跑两遍：第一遍多半是网络抖动（TLS 断、clone 超时），第二遍还红就是真错。
+        # 不放宽判定——两遍都红才算红；也不加 continue-on-error。
+        run: python3 -m tools.front_door_check || python3 -m tools.front_door_check

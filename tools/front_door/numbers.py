@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import sys
 
 from .blocks import ALLOWED_PREFIX, danger_reason, last_line, run_with_retry
 
@@ -94,6 +96,40 @@ def _mark_reuse(detail, reuse_from):
         detail["reuse_from"] = reuse_from
 
 
+# 环境缺件：块里要用、本机没有的解释器。缺 bash/python3 是环境问题，不是前门数字错。
+INTERP_RE = re.compile(r"(?:^|[\s;&|(])(bash|sh|python3|python)(?=\s|$)", re.M)
+
+
+def missing_tool(script):
+    """块要用、本机找不到的解释器 → 返回名字（起进程本身就要 bash，缺了全跑不起来）。"""
+    need = ["bash"] + sorted(set(INTERP_RE.findall(script)) - {"bash"})
+    for name in need:
+        if name in ("python", "python3"):
+            found = bool(sys.executable or shutil.which("python3"))
+        else:
+            found = bool(shutil.which(name))
+        if not found:
+            return name
+    return None
+
+
+def _shown(nums):
+    """报告里露出的数字：口径键 + rc（其余内部键不外露）。"""
+    return {k: v for k, v in nums.items() if k in ("pass", "fail", "skip", "total", "of", "rc")}
+
+
+def _diffs(want, got):
+    """期望 vs 实测：缺键与不等分开写文案（缺键不误报成 0）。"""
+    diffs = []
+    for key, want_val in want.items():
+        got_val = got.get(key)
+        if got_val is None:
+            diffs.append("%s: expected %s, no such number in output" % (key, want_val))
+        elif got_val != want_val:
+            diffs.append("%s: expected %s, got %s" % (key, want_val, got_val))
+    return diffs
+
+
 def check_block(block, timeout, keep, attempts, reuse_cache=None):
     """返回 (status, detail_dict)。status ∈ ok / no-number / run / drift / skip。
 
@@ -113,6 +149,11 @@ def check_block(block, timeout, keep, attempts, reuse_cache=None):
 
     if not block.first_stmt.startswith(ALLOWED_PREFIX):
         return "skip", {"reason": "prefix"}
+
+    # 环境缺件（缺 bash/python3）⇒ SKIP 并写明原因：缺件 ≠ 前门数字错，不判 FAIL run
+    miss = missing_tool(script)
+    if miss:
+        return "skip", {"reason": "missing-tool:%s" % miss, "note": "缺件按环境问题 SKIP，不计入本仓数字"}
 
     if "git clone" not in script:
         return "skip", {"reason": "not-self-contained"}
@@ -146,6 +187,24 @@ def check_block(block, timeout, keep, attempts, reuse_cache=None):
         if hit:
             detail[hit[0] + "_error"] = hit[1]
         _mark_reuse(detail, reuse_from)
+        # 归因分离：命令跑到底、自己打了 summary 行，红的是它自己的判据 ⇒ 上游/被克隆仓的红，
+        # 单列 UPSTREAM FAIL，不再被当成「本仓数字对不上」；数字照比，真对不上另报 drift。
+        got, red_summary = measured_numbers(out, rc)
+        if rc is not None and err is None and red_summary:
+            want = expect_numbers(block.expect_text)
+            diffs = _diffs(want, got)
+            detail.update(
+                {
+                    "error": "UPSTREAM FAIL: 被跑的命令自己判红（rc=%s）——归因上游，不计入本仓 drift" % rc,
+                    "upstream_fail": 1,
+                    "expect": want,
+                    "measured": _shown(got),
+                    "summary_line": (red_summary or "")[:200],
+                }
+            )
+            if diffs:
+                detail["diffs"] = diffs
+                return "drift", detail
         return "run", detail
 
     want = expect_numbers(block.expect_text)
@@ -154,7 +213,7 @@ def check_block(block, timeout, keep, attempts, reuse_cache=None):
         "rc": rc,
         "attempts": attempts_used,
         "expect": want,
-        "measured": {k: v for k, v in got.items() if k in ("pass", "fail", "skip", "total", "of", "rc")},
+        "measured": _shown(got),
         "summary_line": (summary_line or "")[:200],
         "tail": last_line(out)[:200],
     }
@@ -163,13 +222,7 @@ def check_block(block, timeout, keep, attempts, reuse_cache=None):
     if not want:
         return "no-number", detail
 
-    diffs = []
-    for key, want_val in want.items():
-        got_val = got.get(key)
-        if got_val is None:
-            diffs.append("%s: expected %s, no such number in output" % (key, want_val))
-        elif got_val != want_val:
-            diffs.append("%s: expected %s, got %s" % (key, want_val, got_val))
+    diffs = _diffs(want, got)
     if diffs:
         detail["diffs"] = diffs
         return "drift", detail

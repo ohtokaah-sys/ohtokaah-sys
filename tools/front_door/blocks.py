@@ -4,6 +4,9 @@
 期望段；再判这块该 run（从零可跑）、该 skip（危险/片段/示例输出），
 以及「同一命令本轮只跑一次」的复用键。执行原语（起进程、超时、网络类重试）
 也放在这里——它只认块，不认数字。
+
+本闸仅 POSIX：解释器位置按 sys.executable / shutil.which 现推导——不假定 /bin 下有 true，
+也不假定 bash/python3 钉在 /usr/bin；缺件按「环境缺件」SKIP 并写明原因，不判 FAIL run。
 """
 
 from __future__ import annotations
@@ -38,12 +41,18 @@ DANGER_PATTERNS = [
     (r"(?<![0-9&])>{1,2}(?!&)", "redirect"),
 ]
 
-ALLOWED_PREFIX = ("git clone", "python3 ", "bash ", "sh ")
+def _allowed_prefix():
+    """允许前缀：README 里写的命令名 + 本机解释器绝对路径（不钉死 /usr/bin）。"""
+    paths = [sys.executable] + [shutil.which(n) or "" for n in ("python3", "bash", "sh")]
+    return ("git clone", "python3 ", "bash ", "sh ") + tuple(dict.fromkeys(p + " " for p in paths if p))
+
+
+ALLOWED_PREFIX = _allowed_prefix()
+# 起进程用的 bash：绝对路径优先；一个都没找到时留名字，由缺件判定先拦成 SKIP
+BASH = shutil.which("bash") or "bash"
 
 # 环境里不注入的东西：危险开关、凭据、GitHub token
-ENV_DENY = re.compile(
-    r"(?i)(push|approve|token|secret|password|passwd|credential|api[_-]?key|^gh_|github_token)"
-)
+ENV_DENY = re.compile(r"(?i)(push|approve|token|secret|password|passwd|credential|api[_-]?key|^gh_|github_token)")
 
 
 class Block:
@@ -144,23 +153,31 @@ def danger_reason(script):
     return None
 
 
+# 空操作 askpass：拿解释器自己顶替 /bin/true（git 经 shell 跑它、带参数可用，不假定 /bin/true 存在）
+_ASKPASS = ((("'%s'" % sys.executable) if " " in (sys.executable or "") else sys.executable) + " -c pass") if sys.executable else "true"
+
+def _path_fallback():
+    """PATH 兜底：只拼本机真实存在的工具目录（不写死 /usr/local/bin:/usr/bin:/bin）。"""
+    dirs = [os.path.dirname(p) for p in [sys.executable] + [shutil.which(n) or "" for n in ("git", "bash", "python3")] if p]
+    return os.pathsep.join(dict.fromkeys(d for d in dirs if os.path.isdir(d))) or os.defpath
+
+
 def sanitized_env():
-    env = {}
-    for k, v in os.environ.items():
-        if ENV_DENY.search(k):
-            continue
-        env[k] = v
+    env = {k: v for k, v in os.environ.items() if not ENV_DENY.search(k)}
     env["GIT_TERMINAL_PROMPT"] = "0"
-    env["GIT_ASKPASS"] = "/bin/true"
-    env.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
+    env["GIT_ASKPASS"] = _ASKPASS
+    env.setdefault("PATH", _path_fallback())
+    # git 的报错文案随 locale 变：钉 C 才能让下面的网络/拉取 regex 稳定命中
+    env["LC_ALL"] = "C"
+    env["LANG"] = "C"
     return env
 
 
-# 失败分两类：网络抖动 / 拉取被拒（仓名写错、404、限流…）。
-# 两类都重试到上限（默认 3 次尝试，退避 3s、6s）再红——重试只给「意外」一次机会，
-# 判定口径不变：尝试用尽仍失败 = FAIL run，绝不降级成 skip/pass。
+# 失败分两类：网络抖动 / 拉取被拒（仓名写错、404、限流…）。两类都重试到上限（3 次尝试，
+# 退避 3s、6s）再红——重试只给「意外」一次机会，口径不变：用尽仍失败 = FAIL run，不降级。
 NET_ERROR_RE = re.compile(
     r"GnuTLS|TLS connection|Could not resolve host|Failed to connect|timed out"
+    r"|Failure when receiving data|Recv failure|Connection reset|early EOF|transfer closed|RPC failed"
 )
 FETCH_ERROR_RE = re.compile(
     r"Repository not found|not found|authentication failed|403 Forbidden|\b429\b|\b50[0-9]\b"
@@ -185,7 +202,7 @@ def run_block(block, timeout, keep, env=None):
     tmp = tempfile.mkdtemp(prefix="front-door-")
     try:
         proc = subprocess.run(
-            ["bash", "-c", block.script],
+            [BASH, "-c", block.script],
             cwd=tmp,
             env=env if env is not None else sanitized_env(),
             stdout=subprocess.PIPE,
@@ -204,7 +221,6 @@ def run_block(block, timeout, keep, env=None):
             print("KEPT %s" % tmp, file=sys.stderr)
         else:
             shutil.rmtree(tmp, ignore_errors=True)
-
 
 
 def last_line(text):

@@ -1,6 +1,6 @@
 # Capability Snapshot — full edition
 
-> **Version**: 2026-10-28, v2 (English full edition)
+> **Version**: 2026-10-28, v3 (English full edition; numbering follows the Chinese v3)
 > **Readers**: external parties and leadership. Sections I–III give enough to form a judgement; the tables are the per-capability record, for verification rather than reading end to end.
 > **Convention**: this document states only *what it can do, how far it goes, and where it stops*. Implementation detail and internal process stay in a separate internal ledger.
 > **Scope**: describes one single-machine deployment. Configuration, data and integration for a specific organisation are delivered separately and are not promised here.
@@ -485,6 +485,7 @@ Listed so that coverage can be verified; they are not current capabilities:
 |---|---|---|
 | v1 | 2026-10-28 | First full English edition, 243/243 coverage, seventeen areas |
 | v2 | 2026-10-28 | Covers the appended region: 25 new capability rows, 3 Appendix B entries; check now reports three numbers |
+| v3 | 2026-10-28 | English v2 == Chinese v3 (same version, earlier numbering); no content change, no re-translation |
 
 ---
 

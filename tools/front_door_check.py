@@ -39,6 +39,17 @@ skip/pass，红就是红。（不重试的
 带上它，只是为了本地联调时能一键复核别仓的前门命令。本仓没有那个文件时只打一行
 NOTE，不算 fail——不是漏扫，是分工。
 
+第二件事（i18n_parity）：中英两份能力快照必须说的是同一份东西。只做三项——
+
+  1. 版本号：两份快照 `Version` 行的主版本号一致（中文「第 N 版」对英文 `vN`）；
+  2. 章节数：`^## ` 计数相等；
+  3. 关键数字：附录 C 覆盖表里的数字集合相等（263/271/243/152/395/119 这些），
+     外加「N 个能力类别 / N capability areas」与附录 A 的限制条数。
+
+不做 banned-word/译法检测——译文用词自由度太大，假红率不可控。影子期口径：
+不加 `--strict` 时 i18n_parity 只报不判红（RC 不受影响），`--strict` 才计入退出码。
+两份快照不在当前目录时记 fail（missing-file），同样只在 --strict 下判红。
+
 用法（在仓根执行；也可以用 python3 tools/ 下的脚本路径直接跑）：
 
   python3 -m tools.front_door_check                        # 默认扫 README.md 与 qing-plugins/README.md
@@ -46,8 +57,9 @@ NOTE，不算 fail——不是漏扫，是分工。
   python3 -m tools.front_door_check --json                 # 机器读
   python3 -m tools.front_door_check --attempts 1            # 严格口径：一次就红，不给重试
   python3 -m tools.front_door_check --timeout 300 --keep     # 慢网/排障（保留临时目录与克隆缓存）
+  python3 -m tools.front_door_check --strict                # i18n_parity 判红（影子期结束后的口径）
 
-退出码：0 = 没有 fail；1 = 有 FAIL run / FAIL drift。
+退出码：0 = 没有 fail；1 = 有 FAIL run / FAIL drift，或 `--strict` 下有 i18n_parity fail。
 """
 
 from __future__ import annotations
@@ -97,6 +109,31 @@ ALLOWED_PREFIX = ("git clone", "python3 ", "bash ", "sh ")
 ENV_DENY = re.compile(
     r"(?i)(push|approve|token|secret|password|passwd|credential|api[_-]?key|^gh_|github_token)"
 )
+
+# ── i18n_parity：中英双份能力快照的三项对等闸 ──────────────────────────────
+# 只做三项（版本号 / 章节数 / 关键数字）。不做 banned-word 检测：译法自由度太大，
+# 假红率不可控，红多了就没人看。影子期：不带 --strict 时只报不判红。
+SNAPSHOT_ZH = "小青能力快照_20261028.md"
+SNAPSHOT_EN = "CAPABILITY-SNAPSHOT-EN-FULL.md"
+VERSION_WINDOW = 10  # 版本行只在前 10 行找
+VERSION_ZH_RE = re.compile(r"第\s*(\d+)\s*版")
+VERSION_EN_RE = re.compile(r"\bv(\d+)\b", re.IGNORECASE)
+SEC_HEAD_RE = re.compile(r"^## ", re.MULTILINE)
+APPC_HEAD_ZH = re.compile(r"^##\s*附录\s*C")
+APPC_HEAD_EN = re.compile(r"^##\s*Appendix\s*C")
+APPA_HEAD_ZH = re.compile(r"^##\s*附录\s*A")
+APPA_HEAD_EN = re.compile(r"^##\s*Appendix\s*A")
+AREA_ZH_RE = re.compile(r"([一二三四五六七八九十]+|\d+)\s*个能力类别")
+AREA_EN_NUM = (
+    "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    "thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty"
+)
+AREA_EN_RE = re.compile(r"\b(\d+|" + AREA_EN_NUM + r")\s+capability\s+areas", re.IGNORECASE)
+LIM_ROW_RE = re.compile(r"^\|\s*A\d+\s*\|")
+DIGITS_RE = re.compile(r"\d+")
+CN_DIGIT = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+EN_NUM_WORD = {w: i for i, w in enumerate(AREA_EN_NUM.split("|"))}
+PARITY_LABEL = {"ok": "PASS parity   ", "fail": "FAIL parity   "}
 
 
 class Block:
@@ -391,6 +428,139 @@ def check_block(block, timeout, keep, attempts):
     return "ok", detail
 
 
+def cn_number(tok):
+    """把「十七」这类中文数词或阿拉伯数字换成 int；认不出回 None。"""
+    tok = tok.strip()
+    if tok.isdigit():
+        return int(tok)
+    if "十" in tok:
+        head, _, tail = tok.partition("十")
+        tens = CN_DIGIT.get(head, 1) if head else 1
+        ones = CN_DIGIT.get(tail, 0) if tail else 0
+        return tens * 10 + ones
+    return CN_DIGIT.get(tok)
+
+
+def section_region(lines, head_re):
+    """取某个「## 标题」之后到下一个「## 」之前的行；找不到标题回 None。"""
+    start = None
+    for i, line in enumerate(lines):
+        if head_re.match(line):
+            start = i
+            break
+    if start is None:
+        return None
+    out = []
+    for line in lines[start + 1:]:
+        if line.startswith("## "):
+            break
+        out.append(line)
+    return out
+
+
+def table_digits(block):
+    """表格行里出现的所有整数（附录 C 的覆盖算术）。"""
+    nums = set()
+    for line in block or []:
+        if line.strip().startswith("|"):
+            nums.update(int(m.group(0)) for m in DIGITS_RE.finditer(line))
+    return nums
+
+
+def header_number(lines, marker, pat):
+    """在文件头 VERSION_WINDOW 行里找含 marker 的那行，按 pat 抽主版本号。"""
+    for line in lines[:VERSION_WINDOW]:
+        if marker in line.lower():
+            m = pat.search(line)
+            if m:
+                return int(m.group(1)) if m.group(1).isdigit() else cn_number(m.group(1))
+    return None
+
+
+def area_claim(lines, pat):
+    """「N 个能力类别 / N capability areas」里的 N（全文取第一次出现）。"""
+    for line in lines:
+        m = pat.search(line)
+        if m:
+            tok = m.group(1)
+            if tok.isdigit():
+                return int(tok)
+            low = tok.lower()
+            if low in EN_NUM_WORD:
+                return EN_NUM_WORD[low]
+            return cn_number(tok)
+    return None
+
+
+def count_rows(block, pat):
+    return len([line for line in (block or []) if pat.match(line)])
+
+
+def check_i18n_parity(root):
+    """三项：版本号 / 章节数 / 关键数字。返回 (records, ok, fail)。
+
+    影子期口径：调用方只在 --strict 时把 fail 计入 RC。
+    """
+    zh_path = os.path.join(root, SNAPSHOT_ZH)
+    en_path = os.path.join(root, SNAPSHOT_EN)
+    absent = [p for p in (zh_path, en_path) if not os.path.isfile(p)]
+    if absent:
+        detail = "missing " + ", ".join(os.path.basename(p) for p in absent)
+        return [{"check": "files", "status": "fail", "detail": detail}], 0, 1
+
+    zh = read_lines(zh_path)
+    en = read_lines(en_path)
+
+    records = []
+
+    # 1 版本号：中文「第 N 版」= 英文 vN
+    zh_v = header_number(zh, "版本", VERSION_ZH_RE)
+    en_v = header_number(en, "version", VERSION_EN_RE)
+    records.append({
+        "check": "version",
+        "status": "ok" if zh_v is not None and zh_v == en_v else "fail",
+        "detail": "zh=%s en=%s" % (zh_v, en_v),
+    })
+
+    # 2 章节数：^## 计数相等
+    zh_sec = len(SEC_HEAD_RE.findall("\n".join(zh)))
+    en_sec = len(SEC_HEAD_RE.findall("\n".join(en)))
+    records.append({
+        "check": "sections",
+        "status": "ok" if zh_sec == en_sec else "fail",
+        "detail": "zh=%d en=%d" % (zh_sec, en_sec),
+    })
+
+    # 3 关键数字：附录 C 覆盖表数字集合 + 能力类别数 + 附录 A 限制条数
+    zh_nums = table_digits(section_region(zh, APPC_HEAD_ZH))
+    en_nums = table_digits(section_region(en, APPC_HEAD_EN))
+    zh_area = area_claim(zh, AREA_ZH_RE)
+    en_area = area_claim(en, AREA_EN_RE)
+    zh_lim = count_rows(section_region(zh, APPA_HEAD_ZH), LIM_ROW_RE)
+    en_lim = count_rows(section_region(en, APPA_HEAD_EN), LIM_ROW_RE)
+
+    num_diffs = []
+    if zh_nums != en_nums:
+        num_diffs.append(
+            "appendixC zh-only=%s en-only=%s"
+            % (sorted(zh_nums - en_nums), sorted(en_nums - zh_nums))
+        )
+    if not zh_area or zh_area != en_area:
+        num_diffs.append("areas zh=%s en=%s" % (zh_area, en_area))
+    if zh_lim != en_lim:
+        num_diffs.append("limits zh=%s en=%s" % (zh_lim, en_lim))
+
+    records.append({
+        "check": "numbers",
+        "status": "fail" if num_diffs else "ok",
+        "detail": "; ".join(num_diffs) or "appendixC=%d nums, areas=%s, limits=%s"
+        % (len(zh_nums), zh_area, zh_lim),
+    })
+
+    n_fail = sum(1 for r in records if r["status"] == "fail")
+    return records, len(records) - n_fail, n_fail
+
+
 STATUS_LABEL = {
     "ok": "PASS ok       ",
     "no-number": "PASS no-number",
@@ -430,6 +600,11 @@ def main(argv=None):
     )
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--keep", action="store_true", help="保留临时目录（排障用）")
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="i18n_parity 判红（影子期默认只报不判红）",
+    )
     args = ap.parse_args(argv)
 
     root = os.getcwd()
@@ -469,6 +644,12 @@ def main(argv=None):
         n_pass, n_fail, n_drift, n_noref, len(runs),
     )
 
+    parity_records, parity_ok, parity_fail = check_i18n_parity(root)
+    parity_line = "SUMMARY i18n_parity ok=%d fail=%d" % (parity_ok, parity_fail)
+    rc = 1 if n_fail else 0
+    if args.strict and parity_fail:
+        rc = 1
+
     if args.json:
         payload = {
             "blocks": records,
@@ -483,9 +664,16 @@ def main(argv=None):
                 "skipped": len(skipped),
             },
             "summary_line": summary_line,
+            "i18n_parity": {
+                "checks": parity_records,
+                "ok": parity_ok,
+                "fail": parity_fail,
+                "strict": bool(args.strict),
+            },
+            "i18n_parity_line": parity_line,
         }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
-        return 1 if n_fail else 0
+        return rc
 
     for rec in runs:
         loc = "%s:%d" % (rec["file"], rec["line"])
@@ -493,6 +681,10 @@ def main(argv=None):
         detail = fmt_detail(rec["detail"])
         if detail:
             print("        " + detail)
+    for rec in parity_records:
+        print("%s %-10s %s" % (PARITY_LABEL[rec["status"]], rec["check"], rec["detail"]))
+    if parity_fail and not args.strict:
+        print("NOTE i18n_parity shadow  fail=%d 不计入退出码（影子期；--strict 才判红）" % parity_fail)
     for target in missing:
         print("NOTE missing-file     %s（跨仓 README 由各自仓的 CI 负责；可用参数指定路径）" % target)
     if skipped:
@@ -504,7 +696,8 @@ def main(argv=None):
         for rec in skipped:
             print("        skip %-18s %s:%d" % (rec["detail"].get("reason", "?"), rec["file"], rec["line"]))
     print(summary_line)
-    return 1 if n_fail else 0
+    print(parity_line)
+    return rc
 
 
 if __name__ == "__main__":

@@ -49,12 +49,18 @@ qing-plugins/README.md / qing-plugins/README.en.md 是跨仓那两份。跨仓 R
 KNOWN_LIMITS.en。当前目录没有那个文件时只打一行 NOTE，不算 fail——不是漏扫，是分工。
 KNOWN_LIMITS.en.md 没有 bash 块时自然 0 条记录，同样不红。
 
-第二件事（i18n_parity）：中英两份能力快照必须说的是同一份东西。只做三项——
+第二件事（i18n_parity）：中英两份能力快照必须说的是同一份东西。做六项——
 
   1. 版本号：两份快照 `Version` 行的主版本号一致（中文「第 N 版」对英文 `vN`）；
   2. 章节数：`^## ` 计数相等；
   3. 关键数字：附录 C 覆盖表里的数字集合相等（263/271/243/152/395/119 这些），
      外加「N 个能力类别 / N capability areas」与附录 A 的限制条数。
+  4. README 命令块：`README.md` 与 `README.en.md` 的 ```bash 块去注释后命令文本集合相等
+     （英文只能翻注释，不能改命令；红了点名文件:行号 + 命令原文）；
+  5. README 关键数字：两份 README 的数字集合相等（英文多出的仅当同一行有「数字+亿/万」
+     中文括注才放行，如 `8.65 billion (86.5 亿)`）；
+  6. README 边界段标题：`BOUNDARY_MAP` 显式一一对应（`## 不能干什么` ↔ `## What it cannot do`
+     等三对），缺对/位置不等/未入表的边界类标题都红。
 
 不做 banned-word/译法检测——译文用词自由度太大，假红率不可控。影子期口径：
 不加 `--strict` 时 i18n_parity 只报不判红（RC 不受影响），`--strict` 才计入退出码。

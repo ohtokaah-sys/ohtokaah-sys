@@ -1,7 +1,7 @@
-"""parity.py — i18n_parity 三项对等闸（版本号 / 章节数 / 关键数字）。
+"""parity.py — i18n_parity 六项对等闸（快照三项 + README 三项）。
 
-中英两份能力快照必须说的是同一份东西。只做三项，不做 banned-word 检测
-（译法自由度太大，假红率不可控）。影子期口径不变：不加 --strict 只报不判红。
+中英两份快照与两份 README 必须说的是同一份东西：版本/章节/数字/命令/标题。
+不做 banned-word 检测（译法自由度太大，假红率不可控）；影子期只报不判红。
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 import re
 
-from .blocks import read_lines
+from .blocks import FENCE_ANY, FENCE_OPEN, read_lines
 
 # ── i18n_parity：中英双份能力快照的三项对等闸 ──────────────────────────────
 # 只做三项（版本号 / 章节数 / 关键数字）。不做 banned-word 检测：译法自由度太大，
@@ -36,6 +36,74 @@ CN_DIGIT = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7
 EN_NUM_WORD = {w: i for i, w in enumerate(AREA_EN_NUM.split("|"))}
 PARITY_LABEL = {"ok": "PASS parity   ", "fail": "FAIL parity   "}
 
+# ── 追加三项：README 中英对照（命令块 / 关键数字 / 边界段标题）
+# 英文只许翻注释：命令逐字相同、数字集合相同、边界段标题按 BOUNDARY_MAP 一一对应
+README_ZH = "README.md"
+README_EN = "README.en.md"
+NUM_RE = re.compile(r"\d+(?:\.\d+)?%?")          # 规格里 \d+ 与 \d+\.\d+% 的合并形态
+GLOSS_PAIR_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(?:billion|million|thousand)\s*[（(]\s*(\d[\d.,]*)\s*[亿万]")
+ZH_HINT_RE = re.compile(r"不能|不该|边界|脱敏|限制")
+EN_HINT_RE = re.compile(r"cannot|can't|limit|boundar|scope", re.I)
+# 边界段标题一一对应表：显式写死（不模糊匹配、不猜），改标题必须同步改这张表
+BOUNDARY_MAP = (("## 不能干什么", "## What it cannot do"),
+                ("## 谁该用", "## Who should use this"),
+                ("## 脱敏口径", "## Desensitization scope"))
+
+def bash_commands(lines):
+    """bash 块去注释、折成一行 -> [(起始行号, 命令)]；非 bash 块不算。"""
+    out, lang, start, buf = [], False, 0, []
+    for i, line in enumerate(lines, 1):
+        if not lang and FENCE_OPEN.match(line):
+            lang, start, buf = True, i, []
+        elif lang and FENCE_ANY.match(line):
+            cmd = " ".join(" ".join(buf).split())
+            if cmd:
+                out.append((start, cmd))
+            lang = False
+        elif lang and not line.strip().startswith("#"):
+            buf.append(re.sub(r"\s+#.*$", "", line).strip())
+    return out
+
+def cmd_parity(zh_lines, en_lines):
+    """命令块集合必须相等；红时点名哪条命令（文件:行号 + 命令原文）。"""
+    zh, en = bash_commands(zh_lines), bash_commands(en_lines)
+    zh_set, en_set = {c for _, c in zh}, {c for _, c in en}
+    diffs = ["en-only %s:%d「%s」" % (README_EN, n, c[:70]) for n, c in en if c not in zh_set]
+    diffs += ["zh-only %s:%d「%s」" % (README_ZH, n, c[:70]) for n, c in zh if c not in en_set]
+    return diffs, "bash 块 %d 条（zh=%d en=%d）" % (len(zh), len(zh_set), len(en_set))
+
+def num_index(lines):
+    """token -> 行号集合（注释行也算：注释里改数字同样红）。"""
+    idx = {}
+    for i, line in enumerate(lines, 1):
+        for m in NUM_RE.finditer(line):
+            idx.setdefault(m.group(0), set()).add(i)
+    return idx
+
+def num_parity(zh_lines, en_lines):
+    """数字集合必须相等；英文多出的，仅当同段有「t billion (中文数字+亿/万)」配对才放行。"""
+    zh, en = num_index(zh_lines), num_index(en_lines)
+    zh_only = sorted(set(zh) - set(en))
+    extra = {t: ls for t, ls in en.items() if t not in zh}
+    gloss = {t for t, ls in extra.items() if all(any(m[0] == t and m[1] in zh
+             for m in GLOSS_PAIR_RE.findall(en_lines[i - 1])) for i in ls)}  # 只认「8.65 billion (86.5 亿)」配对
+    diffs = ["zh-only=%s" % ",".join(zh_only)] if zh_only else []
+    diffs += ["en-only=%s@行%s" % (t, ",".join(map(str, sorted(extra[t]))))
+              for t in sorted(set(extra) - gloss)]
+    return diffs, "数字 zh=%d en=%d 个（括注放行 %d）" % (len(zh), len(en), len(gloss))
+
+def head_parity(zh_lines, en_lines):
+    """边界段标题：映射表逐对存在、位置相同；未入表的边界类标题也算红。"""
+    zh, en = ([l.rstrip() for l in x if l.startswith("## ")] for x in (zh_lines, en_lines))
+    diffs = []
+    for z, e in BOUNDARY_MAP:
+        if (zh.count(z), en.count(e)) != (1, 1):
+            diffs.append("缺对「%s」↔「%s」(zh=%d en=%d)" % (z, e, zh.count(z), en.count(e)))
+        elif zh.index(z) != en.index(e):
+            diffs.append("位置不等「%s」zh#%d↔en#%d" % (z, zh.index(z) + 1, en.index(e) + 1))
+    diffs += ["未入表 %s「%s」" % (README_ZH, h) for h in zh if h not in dict(BOUNDARY_MAP) and ZH_HINT_RE.search(h)]
+    diffs += ["未入表 %s「%s」" % (README_EN, h) for h in en if h not in {e for _, e in BOUNDARY_MAP} and EN_HINT_RE.search(h)]
+    return diffs, "%d 对边界段标题" % len(BOUNDARY_MAP)
 
 def cn_number(tok):
     """把「十七」这类中文数词或阿拉伯数字换成 int；认不出回 None。"""
@@ -106,7 +174,7 @@ def count_rows(block, pat):
 
 
 def check_i18n_parity(root):
-    """三项：版本号 / 章节数 / 关键数字。返回 (records, ok, fail)。
+    """六项：版本号 / 章节数 / 关键数字 + README 命令块 / 数字 / 边界段标题。
 
     影子期口径：调用方只在 --strict 时把 fail 计入 RC。
     """
@@ -165,6 +233,18 @@ def check_i18n_parity(root):
         "detail": "; ".join(num_diffs) or "appendixC=%d nums, areas=%s, limits=%s"
         % (len(zh_nums), zh_area, zh_lim),
     })
+
+    # 4-6 README 中英对照：命令块 / 关键数字 / 边界段标题
+    missing = [n for n in (README_ZH, README_EN) if not os.path.isfile(os.path.join(root, n))]
+    if missing:
+        records += [{"check": c, "status": "fail", "detail": "missing " + ",".join(missing)}
+                    for c in ("readme_cmds", "readme_nums", "readme_heads")]
+    else:
+        zl, el = read_lines(os.path.join(root, README_ZH)), read_lines(os.path.join(root, README_EN))
+        for name, (diffs, ok_detail) in (("readme_cmds", cmd_parity(zl, el)), ("readme_nums", num_parity(zl, el)),
+                                         ("readme_heads", head_parity(zl, el))):
+            records.append({"check": name, "status": "fail" if diffs else "ok",
+                            "detail": " | ".join(diffs) or ok_detail})
 
     n_fail = sum(1 for r in records if r["status"] == "fail")
     return records, len(records) - n_fail, n_fail

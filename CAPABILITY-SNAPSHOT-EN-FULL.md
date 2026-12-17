@@ -485,7 +485,7 @@ Listed so that coverage can be verified; they are not current capabilities:
 |---|---|---|
 | v1 | 2026-10-28 | First full English edition, 243/243 coverage, seventeen areas |
 | v2 | 2026-10-28 | Covers the appended region: 25 new capability rows, 3 Appendix B entries; check now reports three numbers |
-| v3 | 2026-10-28 | English v2 == Chinese v3 (same version, earlier numbering); no content change, no re-translation |
+| — | — | Note: English v2 == Chinese v3 (same edition, earlier numbering). |
 
 ---
 

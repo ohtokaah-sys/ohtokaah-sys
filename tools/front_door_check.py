@@ -8,6 +8,7 @@
   2. 对「从零可跑」的块**真跑**（cwd=一次性临时目录，危险变量不注入）——
      在空目录里跑，等于替读者走一遍前门；单条默认 120s 超时，
      `--timeout 60` 可收紧（注意：README 第 2 条本机实测 65s，60s 会周期性假红）；
+     同一轮里同一条命令只跑一次——中英两份 README 的同一批命令复用实测值（见下）；
   3. 从命令输出的**summary 行**取 pass/fail/total/of 这类数字；
   4. 与紧随其后的「期望段」（块后的散文 + 块内的注释行）里的同名数字比对。
 
@@ -35,9 +36,19 @@ skip/pass，红就是红。（不重试的
   * 块里没有 git clone 的「片段块」——它假定读者已经在仓里，
     在空目录跑必然假红，跳过并写明理由。
 
-跨仓 README（例如 qing-plugins/README.md）由**各自仓的 CI** 负责；本仓默认目标里
-带上它，只是为了本地联调时能一键复核别仓的前门命令。本仓没有那个文件时只打一行
-NOTE，不算 fail——不是漏扫，是分工。
+同一条命令只跑一次（reuse，不是 skip）：中英两份 README 里是同一批 `git clone …`，
+逐份真跑等于同一条命令跑两遍——双倍时间、双倍抖动面，还多一份网络假红的机会。
+所以本轮内用「命令文本规范化后的 sha256」做复用键（去整行/行内注释、空白折叠），第一次真跑，
+第二次直接复用实测值，只拿它比**自己那份文件**的期望数字：判定口径一点没松
+（英文那份数字写错照样 FAIL drift），输出里标 `reuse=1 reuse_from=<file>:<line>`，
+一眼看得出是复用而不是没扫。
+
+前门文件（默认目标）：README.md / README.en.md / KNOWN_LIMITS.en.md 在本仓根，
+qing-plugins/README.md / qing-plugins/README.en.md 是跨仓那两份。跨仓 README 由
+**各自仓的 CI** 负责；默认目标里带上它们，是为了 (a) 本仓把 qing-plugins 克隆进来时
+本地能一键复核，(b) 在 qing 仓根用同一脚本跑时能扫到它的 README/README.en/
+KNOWN_LIMITS.en。当前目录没有那个文件时只打一行 NOTE，不算 fail——不是漏扫，是分工。
+KNOWN_LIMITS.en.md 没有 bash 块时自然 0 条记录，同样不红。
 
 第二件事（i18n_parity）：中英两份能力快照必须说的是同一份东西。只做三项——
 
@@ -52,7 +63,7 @@ NOTE，不算 fail——不是漏扫，是分工。
 
 用法（在仓根执行；也可以用 python3 tools/ 下的脚本路径直接跑）：
 
-  python3 -m tools.front_door_check                        # 默认扫 README.md 与 qing-plugins/README.md
+  python3 -m tools.front_door_check                        # 默认扫 DEFAULT_TARGETS 五份前门（中英双语）
   python3 -m tools.front_door_check README.md 其它/README.md  # 指定文件
   python3 -m tools.front_door_check --json                 # 机器读
   python3 -m tools.front_door_check --attempts 1            # 严格口径：一次就红，不给重试
@@ -65,6 +76,7 @@ NOTE，不算 fail——不是漏扫，是分工。
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -74,7 +86,15 @@ import sys
 import tempfile
 import time
 
-DEFAULT_TARGETS = ["README.md", os.path.join("qing-plugins", "README.md")]
+# 默认目标：中英双语的四份前门 + 跨仓那份 KNOWN_LIMITS（在 qing 仓根跑时生效）。
+# qing-plugins/* 在本仓根通常不存在 → 一行 NOTE（见文件头「前门文件」段）。
+DEFAULT_TARGETS = [
+    "README.md",
+    "README.en.md",
+    os.path.join("qing-plugins", "README.md"),
+    os.path.join("qing-plugins", "README.en.md"),
+    "KNOWN_LIMITS.en.md",
+]
 
 FENCE_OPEN = re.compile(r"^\s*```+\s*(bash|sh)\s*$", re.IGNORECASE)
 FENCE_ANY = re.compile(r"^\s*```+")
@@ -143,6 +163,29 @@ class Block:
         self.end_line = end_line
         self.code_lines = code_lines
         self.expect_text = expect_text
+        # 展示用的位置（main 会用相对路径覆盖 basename，避免两份 README.md 撞名）
+        self.loc = "%s:%d" % (os.path.basename(path), line_no)
+
+    @property
+    def reuse_key(self):
+        """复用键：命令文本规范化后的 sha256 前 16 位。
+
+        规范化 = 去注释行/空行（script 已做）+ 剥行内注释（引号配对时才剥，防
+        `git commit -m "fix #12"` 这类把引号内 # 当注释）+ 空白折叠。
+        中英两份 README 里同一条命令（只差注释语言）落到同一个键上；
+        键不同就是真不同的命令，不合并。
+        """
+        lines = []
+        for raw in self.script.splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            if line.count('"') % 2 == 0 and line.count("'") % 2 == 0:
+                line = re.sub(r"\s+#.*$", "", line).strip()
+            if line:
+                lines.append(line)
+        norm = " ".join(" ".join(lines).split())
+        return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
 
     @property
     def script(self):
@@ -370,8 +413,19 @@ def run_with_retry(block, timeout, keep, attempts, env=None):
     return rc, out, err, used, reason
 
 
-def check_block(block, timeout, keep, attempts):
-    """返回 (status, detail_dict)。status ∈ ok / no-number / run / drift / skip。"""
+def _mark_reuse(detail, reuse_from):
+    """复用实测值时留痕：reuse=1 明示「跑过、但本轮没再跑第二遍」（不是 skip）。"""
+    if reuse_from:
+        detail["reuse"] = 1
+        detail["reuse_from"] = reuse_from
+
+
+def check_block(block, timeout, keep, attempts, reuse_cache=None):
+    """返回 (status, detail_dict)。status ∈ ok / no-number / run / drift / skip。
+
+    reuse_cache：本轮的命令级缓存 {reuse_key: 实测记录}。命中即复用实测值，
+    期望数字仍按**本块自己的** expect_text 比对——判定口径不因复用放宽。
+    """
     script = block.script
     if not script:
         return "skip", {"reason": "empty"}
@@ -389,7 +443,25 @@ def check_block(block, timeout, keep, attempts):
     if "git clone" not in script:
         return "skip", {"reason": "not-self-contained"}
 
-    rc, out, err, attempts_used, hit = run_with_retry(block, timeout, keep, attempts)
+    key = block.reuse_key
+    cached = reuse_cache.get(key) if reuse_cache is not None else None
+    if cached is not None:
+        rc, out, err = cached["rc"], cached["out"], cached["err"]
+        attempts_used, hit = cached["attempts"], cached["hit"]
+        reuse_from = cached["loc"]
+    else:
+        rc, out, err, attempts_used, hit = run_with_retry(block, timeout, keep, attempts)
+        reuse_from = None
+        if reuse_cache is not None:
+            reuse_cache[key] = {
+                "rc": rc,
+                "out": out,
+                "err": err,
+                "attempts": attempts_used,
+                "hit": hit,
+                "loc": block.loc,
+            }
+
     if err or rc is None or rc != 0:
         detail = {
             "rc": rc,
@@ -399,6 +471,7 @@ def check_block(block, timeout, keep, attempts):
         }
         if hit:
             detail[hit[0] + "_error"] = hit[1]
+        _mark_reuse(detail, reuse_from)
         return "run", detail
 
     want = expect_numbers(block.expect_text)
@@ -411,6 +484,7 @@ def check_block(block, timeout, keep, attempts):
         "summary_line": (summary_line or "")[:200],
         "tail": last_line(out)[:200],
     }
+    _mark_reuse(detail, reuse_from)
 
     if not want:
         return "no-number", detail
@@ -575,6 +649,10 @@ def fmt_detail(detail):
         bits.append("error=%s" % detail["error"])
     if detail.get("attempts") is not None:
         bits.append("attempts=%s" % detail["attempts"])
+    if detail.get("reuse"):
+        bits.append("reuse=1")
+    if detail.get("reuse_from"):
+        bits.append("reuse_from=%s" % detail["reuse_from"])
     if detail.get("net_error"):
         bits.append("net_error=%s" % detail["net_error"])
     if detail.get("fetch_error"):
@@ -592,7 +670,7 @@ def fmt_detail(detail):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="README 前门命令的数字闸（真跑 + 比数字）")
-    ap.add_argument("files", nargs="*", help="要扫的 README；默认 README.md 与 qing-plugins/README.md")
+    ap.add_argument("files", nargs="*", help="要扫的前门文件；默认见 DEFAULT_TARGETS（中英双语五份）")
     ap.add_argument("--timeout", type=int, default=120, help="单条命令超时秒数（默认 120；60 = 严格口径）")
     ap.add_argument(
         "--attempts", type=int, default=3,
@@ -614,6 +692,7 @@ def main(argv=None):
     records = []
     skipped = []
     missing = []
+    reuse_cache = {}  # 本轮命令级缓存：同一条命令只真跑一次（见文件头 reuse 段）
     for target in targets:
         path = target if os.path.isabs(target) else os.path.join(root, target)
         if not os.path.isfile(path):
@@ -623,7 +702,8 @@ def main(argv=None):
         for block in parse_blocks(path):
             if not block.script.strip():
                 continue
-            status, detail = check_block(block, args.timeout, args.keep, attempts)
+            block.loc = "%s:%d" % (display, block.line_no)
+            status, detail = check_block(block, args.timeout, args.keep, attempts, reuse_cache)
             rec = {
                 "file": display,
                 "line": block.line_no,
@@ -640,8 +720,9 @@ def main(argv=None):
     n_fail = sum(1 for r in runs if r["status"] in ("run", "drift"))
     n_drift = sum(1 for r in runs if r["status"] == "drift")
     n_noref = sum(1 for r in runs if r["status"] == "no-number")
-    summary_line = "SUMMARY front_door pass=%d fail=%d drifted=%d noref=%d of %d" % (
-        n_pass, n_fail, n_drift, n_noref, len(runs),
+    n_reuse = sum(1 for r in runs if r["detail"].get("reuse"))
+    summary_line = "SUMMARY front_door pass=%d fail=%d drifted=%d noref=%d of %d reused=%d" % (
+        n_pass, n_fail, n_drift, n_noref, len(runs), n_reuse,
     )
 
     parity_records, parity_ok, parity_fail = check_i18n_parity(root)
@@ -661,6 +742,7 @@ def main(argv=None):
                 "drifted": n_drift,
                 "noref": n_noref,
                 "of": len(runs),
+                "reused": n_reuse,
                 "skipped": len(skipped),
             },
             "summary_line": summary_line,

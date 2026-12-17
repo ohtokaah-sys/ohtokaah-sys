@@ -4,6 +4,7 @@ name: front-door
 # 不做 continue-on-error：跑不起来（RC≠0/超时）和数字漂移都是失败。
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:

@@ -4,9 +4,8 @@
 期望段；再判这块该 run（从零可跑）、该 skip（危险/片段/示例输出），
 以及「同一命令本轮只跑一次」的复用键。执行原语（起进程、超时、网络类重试）
 也放在这里——它只认块，不认数字。
-
-本闸仅 POSIX：解释器位置按 sys.executable / shutil.which 现推导——不假定 /bin 下有 true，
-也不假定 bash/python3 钉在 /usr/bin；缺件按「环境缺件」SKIP 并写明原因，不判 FAIL run。
+本闸仅 POSIX：解释器位置按 sys.executable / shutil.which 现推导，不假定 /bin 下有 true 或 bash/python3
+钉在 /usr/bin；缺件按「环境缺件」SKIP 并写明缺哪个，不判 FAIL run（缺件 ≠ 前门数字错）。
 """
 
 from __future__ import annotations
@@ -41,6 +40,7 @@ DANGER_PATTERNS = [
     (r"(?<![0-9&])>{1,2}(?!&)", "redirect"),
 ]
 
+
 def _allowed_prefix():
     """允许前缀：README 里写的命令名 + 本机解释器绝对路径（不钉死 /usr/bin）。"""
     paths = [sys.executable] + [shutil.which(n) or "" for n in ("python3", "bash", "sh")]
@@ -48,8 +48,7 @@ def _allowed_prefix():
 
 
 ALLOWED_PREFIX = _allowed_prefix()
-# 起进程用的 bash：绝对路径优先；一个都没找到时留名字，由缺件判定先拦成 SKIP
-BASH = shutil.which("bash") or "bash"
+BASH = shutil.which("bash") or "bash"  # 起进程用：绝对路径优先，找不到时留名字、由缺件判定拦成 SKIP
 
 # 环境里不注入的东西：危险开关、凭据、GitHub token
 ENV_DENY = re.compile(r"(?i)(push|approve|token|secret|password|passwd|credential|api[_-]?key|^gh_|github_token)")
@@ -156,10 +155,11 @@ def danger_reason(script):
 # 空操作 askpass：拿解释器自己顶替 /bin/true（git 经 shell 跑它、带参数可用，不假定 /bin/true 存在）
 _ASKPASS = ((("'%s'" % sys.executable) if " " in (sys.executable or "") else sys.executable) + " -c pass") if sys.executable else "true"
 
+
 def _path_fallback():
     """PATH 兜底：只拼本机真实存在的工具目录（不写死 /usr/local/bin:/usr/bin:/bin）。"""
-    dirs = [os.path.dirname(p) for p in [sys.executable] + [shutil.which(n) or "" for n in ("git", "bash", "python3")] if p]
-    return os.pathsep.join(dict.fromkeys(d for d in dirs if os.path.isdir(d))) or os.defpath
+    dirs = (os.path.dirname(p) for p in [sys.executable] + [shutil.which(n) or "" for n in ("git", "bash", "python3")] if p)
+    return os.pathsep.join(d for d in dict.fromkeys(dirs) if os.path.isdir(d)) or os.defpath
 
 
 def sanitized_env():
@@ -173,8 +173,8 @@ def sanitized_env():
     return env
 
 
-# 失败分两类：网络抖动 / 拉取被拒（仓名写错、404、限流…）。两类都重试到上限（3 次尝试，
-# 退避 3s、6s）再红——重试只给「意外」一次机会，口径不变：用尽仍失败 = FAIL run，不降级。
+# 失败分两类：网络抖动 / 拉取被拒（404、限流…）：两类都重试到上限（3 次，退避 3s、6s）再红；
+# 重试只给「意外」一次机会，口径不变——用尽仍失败 = FAIL run，绝不降级成 skip/pass。
 NET_ERROR_RE = re.compile(
     r"GnuTLS|TLS connection|Could not resolve host|Failed to connect|timed out"
     r"|Failure when receiving data|Recv failure|Connection reset|early EOF|transfer closed|RPC failed"

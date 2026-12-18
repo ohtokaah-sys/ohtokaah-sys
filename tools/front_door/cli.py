@@ -190,6 +190,21 @@ def main(argv=None):
                 skipped.append(rec)
 
     runs = [r for r in records if r["status"] != "skip"]
+
+    # 退化输入必须判红，不许「真空绿」（外部评审 R1，2026-12-18 实测：空文件/不存在路径都是 RC=0 of 0）：
+    # 一个「数字闸」如果连一条命令都没跑就返回 0，等于宣称"全都对上了"。
+    vacuous = None
+    if not runs:
+        if missing and len(missing) == len(targets):
+            vacuous = "目标文件全部不存在（missing=%d/%d）" % (len(missing), len(targets))
+        elif not missing:
+            vacuous = "目标里没有任何可执行代码块（0 条命令被验证）"
+    if vacuous is not None:
+        print("FAIL vacuous  %s ⇒ 本闸什么都没验，不能算通过" % vacuous)
+        if args.json:
+            print(json.dumps({"vacuous": vacuous, "summary_line": "SUMMARY front_door vacuous=1"}, ensure_ascii=False))
+        return 2
+
     n_pass = sum(1 for r in runs if r["status"] in ("ok", "no-number"))
     n_fail = sum(1 for r in runs if r["status"] in ("run", "drift"))
     n_drift = sum(1 for r in runs if r["status"] == "drift")

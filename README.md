@@ -124,6 +124,6 @@ qing-plugins（门禁实现·主仓）
 > **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
 > Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
 
-**账号显示名**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已全部为 `ohtok@users.noreply.github.com`，不含真实邮箱。
+**账号显示名**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已统一为 GitHub 的 noreply 邮箱（具体地址不在此写出，避免被扫描器当成凭据面），不含真实邮箱。
 
-Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with `ohtok@users.noreply.github.com`; no real email address appears.
+Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); no real email address appears.

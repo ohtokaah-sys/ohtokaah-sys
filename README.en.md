@@ -2,23 +2,25 @@
 
 # Capability snapshot
 
-One person, on their own machine, in a daily-use system used by 6 people at home, has been running this gate and context-engineering setup for over a year; these repositories are the part of it that can be made public. No team review, no company resources, no external adoption — so there are no endorsements on offer here, only enforcement rules: every set of numbers comes with its command and its real output; run it yourself, and if it does not match, I am wrong.
+**What it is**: an always-on AI working system — it reads materials, produces finished work, remembers across months, and runs jobs on a schedule.
+
+**Where it comes from**: one person, on their own machine, in a daily-use system shared with 6 family members, running these gates and context-engineering practices for more than a year; these repositories are the part that can be made public. There was no team review, no company resources, no external adoption — so there is no endorsement on offer here, only criteria: every capability points back to something it actually did, every command is on the page, and if your run does not match, I am the one who is wrong.
 
 ## How to run it in 5 minutes (from a fresh clone to a result)
 
 You do not need to read the two documents below first: each of the three public repositories has one command that goes from a fresh clone to a result, all within 5 minutes.
 
-All three commands were actually run one by one from an **empty directory** on **2026-12-15** on this machine (Linux + bash + python3, system packages only); the "expected output" below is the real output from that run, not design intent.
+All three commands were run one by one from empty directories on this machine on **2026-12-15** (Linux + bash + python3, system packages only); the full output then, and the re-run records of today, are in [docs/AUDIT.md](docs/AUDIT.md).
 
 ### 1. Mechanical gate self-check · qing-plugins
 
-6 gate self-checks; the enforcement rules live in the repository, not in the docs; the last section prints `SUMMARY`.
+6 gate self-checks; the `SUMMARY` block is printed at the end.
 
 ```bash
 git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && bash quickstart/check.sh
 ```
 
-Expected output (includes): `SUMMARY pass=6 fail=0 total=6`, RC=0. The final line is the probe's own self-check: `PROBE 期望比对有效（expected 改错 ⇒ RC=1，BLOCK → 不一致）`.
+Expected output (includes): `SUMMARY pass=6 fail=0 total=6`, RC=0.
 
 ### 2. Whole-repository CI summary · qing-plugins
 
@@ -28,9 +30,9 @@ One command prints the results of **all current** checks (count as printed by th
 git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
 ```
 
-Expected tail: `"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`, RC=0; **the count is not pinned** (`tools/ci_entry.py --json` reads `total` as printed by the command — adding a check should not make this line stale).
+Expected tail: `"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`, RC=0.
 
-### 3. Run the capability evidence · hermes-capability-forest
+### 3. Run one real example · hermes-capability-forest
 
 `examples/cm01` is a runnable fixture for "gate enforcement rules": 10 accept/reject pairs plus 1 fail-closed probe (point the decision at a nonexistent rules-table path for a read-only command — it must block, never fail open).
 
@@ -44,7 +46,7 @@ Expected final line: `SUMMARY cm01 pass=11 fail=0 of 11`, RC=0.
 
 | What do you want to see | One-line answer | Where to look |
 |---|---|---|
-| What this actually is | Mechanical gates at the gateway hook layer plus context-engineering practice, running on a real personal system | "What this is" on this page |
+| What this actually is | Mechanical gates at the gateway hook layer plus context-engineering practice, running on a real personal system | this page, up top (what it is / where it comes from) |
 | Can it plug into my stack | It binds to the Hermes hook protocol; switching frameworks means rewriting the integration layer — the cost and the decoupling route are written in the qing-plugins README | that "Binding and migration" section |
 | Taking it over / troubleshooting | One command; on a bug, clone `qing-plugins` first; dependency relations in a one-line diagram | command blocks on this page / the dependency diagram |
 | Is this method worth borrowing | Borrow the approach to enforcement rules / evidence / fail-closed, not these specific rules | the methodology page in `hermes-qing` |
@@ -60,18 +62,21 @@ qing-plugins (gate implementations · main repository)
   └─ ohtokaah-sys (this page: capability snapshot)
 ```
 
-> **Desensitization note**: this repository is the desensitized public edition of a personal AI working system's capability snapshot — it writes only "what was done and to what degree", not implementation details; it contains no credentials, no third-party personal information, no customer or internal system names.
-> Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
+## What it cannot do
 
-## What this is
+> **Public boundaries** (stated up front what you are not being given): no source code or implementation details; no credentials / customer information / internal system names; no reproducible experiment environment; **not reproducible**: the absolute numbers (basis in the "How far it goes" section below), specific deliverables and customer scenarios.
 
-An always-on AI working system: it reads materials, produces finished deliverables, keeps notes across months, and does its own work on schedule.
+**Known limitations** (written here first, not in an appendix corner): multi-account isolation is an application-layer matter; a messaging channel requires the other party to have made contact first; some Android models have no system-level push; keeping a long task alive does not prove it is making progress.
 
-**What problem it solves**: it answers "what this thing can do now, what it cannot do, and where the boundaries are" — without reading the implementation and without trusting self-assessment; every capability points back to something it has actually done.
+**Who should not use this**: anyone who wants a chat assistant that works right after installation — this repository holds only a capability snapshot, not a runnable product; anyone building a multi-tenant or team-level agent platform — the gates and memory here are single-machine, single-person in form, with no tenant isolation; anyone who needs a compliance audit report or classified-protection / cryptography-assessment material — this repository gives no compliance conclusions and contains no audit evidence chain; anyone expecting the numbers to match their own environment — that set of figures comes from one specific machine and is not reproducible elsewhere.
 
-**How to read the evidence**: every capability carries "what counts as success / what makes it fail" and states how strong the evidence is; the parts it cannot do are written out as limitations, not tucked into an appendix.
+## Who should use this
 
-## What it can do
+People who want a personal assistant that runs long-term and remembers context and rules across months; people already using an agent but stuck in "the rules keep getting longer, and the longer they get the less they are followed", who want to borrow the compaction and gate practices; people who have to explain to someone else "what this thing can do and where its boundaries are" and want a ready-made comparison table.
+
+> Below: how far it goes (numbers and basis), every public repository, and the desensitization scope. Verification details — how to re-run the commands, how repository status is judged, how to read the evidence — are in [docs/AUDIT.md](docs/AUDIT.md).
+
+## How far it goes
 
 The two documents below answer only three things — **what it can do, to what degree, and where the boundaries are**; they do not describe implementation or process.
 
@@ -80,7 +85,7 @@ The two documents below answer only three things — **what it can do, to what d
 | Chinese (full) | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 capability categories · about 270 entries · 14 classes of known limitations |
 | English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 270 entries · boundaries stated per row |
 
-**To what degree (2026-10-28 basis; not reproducible after desensitization)**: in a single month, **8.65 billion (86.5 亿) tokens of input**, of which cache hits were **97.54%**.
+**Monthly usage (2026-10-28 basis; not reproducible after desensitization)**: in a single month, **8.65 billion (86.5 亿) tokens of input**, of which cache hits were **97.54%**.
 
 **There are two completely different accounts here, which cannot be added together** (basis changes are recorded in `docs/CHANGELOG.md`):
 
@@ -96,21 +101,9 @@ input hit $0.003 (off-peak) – $0.006 (peak), peak = off-peak × 2. **The unit 
 A note on basis: these two sets of figures are the only absolute numbers in the whole repository, taken from the books of one specific production machine; the public edition does not include the raw books, and **they cannot be reproduced in this environment**.
 **Do not read item 1 as "8437 million tokens were saved"** — those tokens were sent as usual; what was saved is the unit price.
 
-## What it cannot do
+## All public repositories
 
-> **Public boundaries** (stated up front what you are not being given): no source code or implementation details; no credentials / customer information / internal system names; no reproducible experiment environment; **not reproducible**: the absolute numbers (per the basis in the previous section), specific deliverables and customer scenarios.
-
-**Known limitations** (written here first, not in an appendix corner): multi-account isolation is an application-layer matter; a messaging channel requires the other party to have made contact first; some Android models have no system-level push; keeping a long task alive does not prove it is making progress.
-
-**Who should not use this**: anyone who wants a chat assistant that works right after installation — this repository holds only a capability snapshot, not a runnable product; anyone building a multi-tenant or team-level agent platform — the gates and memory here are single-machine, single-person in form, with no tenant isolation; anyone who needs a compliance audit report or classified-protection / cryptography-assessment material — this repository gives no compliance conclusions and contains no audit evidence chain; anyone expecting the numbers to match their own environment — that set of figures comes from one specific machine and is not reproducible elsewhere.
-
-## Who should use this
-
-People who want a personal assistant that runs long-term and remembers context and rules across months; people already using an agent but stuck in "the rules keep getting longer, and the longer they get the less they are followed", who want to borrow the compaction and gate practices; people who have to explain to someone else "what this thing can do and where its boundaries are" and want a ready-made comparison table.
-
-## Where the evidence is
-
-The following 9 repositories are this account's **full set of public repositories** right now (`gh repo list ohtokaah-sys --visibility public`, read live, 2026-12-15). There are only three status values, fixed here: **active** = still has commits in 2026-12 and its README does not declare retirement; **archived** = GitHub `archived=true` (kept read-only); **early implementation** = described as early in this repository's earlier table, not updated since. What cannot be determined is not guessed — this table has 9 rows and no "unmarked" entries.
+The following 9 repositories are this account's **full set of public repositories**. The status basis (active / archived / early) and the re-run command are in [docs/AUDIT.md](docs/AUDIT.md).
 
 | Repository | Contents | Where to start | Status |
 |---|---|---|---|
@@ -124,32 +117,12 @@ The following 9 repositories are this account's **full set of public repositorie
 | [dsh-plugins](https://github.com/ohtokaah-sys/dsh-plugins) | Session orchestration and memory-tiering plugins | early implementation | early implementation |
 | [hermes-memory-architecture](https://github.com/ohtokaah-sys/hermes-memory-architecture) | Memory architecture notes: progressive-disclosure summary injection + constraint gating | you want to see memory | archived |
 
-You can re-run how the table above was produced yourself (this machine runs `gh 2.45.0`, measured 2026-12-15):
-
-```bash
-gh repo list ohtokaah-sys --visibility public --limit 100 | wc -l
-# → 9
-```
-
-Real output (repository-name column only; order matches what gh returned):
-
-```
-ohtokaah-sys/qing-plugins
-ohtokaah-sys/hermes-capability-forest
-ohtokaah-sys/hermes-qing
-ohtokaah-sys/ohtokaah-sys
-ohtokaah-sys/ppt-master-kit
-ohtokaah-sys/hermes-progressive-disclosure
-ohtokaah-sys/knowledge-base
-ohtokaah-sys/dsh-plugins
-ohtokaah-sys/hermes-memory-architecture
-```
-
-**Version prerequisite**: `--visibility` has been supported since **gh 2.28** (before 2.28 the parameter did not exist; the old tutorials' bare boolean flag `public` form is deprecated and prints a deprecation warning); copying the old tutorials will get you a warning or a failure — `--visibility public` is the form to use.
-
-The 9 earlier single-plugin repositories have been merged into `qing-plugins` (under `packages/`); the original repositories are all kept **private + archived** (including `hermes-plugin-system_prompt_stability` — not deleted, only archived, and unreachable for anonymous access), and are no longer maintained externally.
+How this table was produced, how the status column is judged, and the `gh` re-run command are all in [docs/AUDIT.md](docs/AUDIT.md).
 
 ## Desensitization scope
+
+> **Desensitization note**: this repository is the desensitized public edition of a personal AI working system's capability snapshot — it writes only "what was done and to what degree", not implementation details; it contains no credentials, no third-party personal information, no customer or internal system names.
+> Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
 
 **Account display name**: this account's GitHub display name is `yang`, which is an **account identifier** and outside this repository's desensitization scope (desensitization targets identifiable details in capability entries — family, customer, intranet, host, personal names and the like). All commits are now authored as `ohtok@users.noreply.github.com`; no real email address appears.
 

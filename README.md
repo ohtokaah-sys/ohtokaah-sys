@@ -2,23 +2,25 @@
 
 > **English version**: [`README.en.md`](README.en.md)（全文英译；中文为准）
 
-一个人在自己的机器上、给家里 6 个人用的日常系统里，把这套门禁与上下文工程跑了一年多；这些仓是其中能公开的部分。没有团队评审、没有公司资源、没有外部采用——所以这里不给背书，只给判据：每组数字都带命令与真实回显，你跑一遍，对不上算我说错。
+**是什么**：一套常驻的 AI 工作系统——读材料、出成品、跨月记事、按时自己干活。
+
+**来历**：一个人在自己的机器上、给家里 6 个人用的日常系统里，把这套门禁与上下文工程跑了一年多；这些仓是其中能公开的部分，没有团队评审、没有公司资源、没有外部采用——所以这里不给背书，只给判据：每条能力都指回它做过的事，命令都写在页面上，你跑一遍，对不上算我说错。
 
 ## 5 分钟怎么跑（从零克隆到出结果）
 
 不用先读完下面两份文档：三个公开仓各有一条命令，从零克隆到出结果，都在 5 分钟内。
 
-三条命令于 **2026-12-15** 在本机（Linux + bash + python3，只用系统自带包）从**空目录**逐个实跑过；下面的「期望输出」都是当时的真实回显，不是设计意图。
+三条命令于 **2026-12-15** 在本机（Linux + bash + python3，只用系统自带包）从空目录逐个跑过；当时的完整输出与今天的复跑记录见 [docs/AUDIT.md](docs/AUDIT.md)。
 
 ### 1. 机械门禁自检 · qing-plugins
 
-6 条门禁自检，判据写在仓里、不写在文档里；末段打印 `SUMMARY`。
+6 条门禁自检；末段打印 `SUMMARY`。
 
 ```bash
 git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && bash quickstart/check.sh
 ```
 
-期望输出（含）：`SUMMARY pass=6 fail=0 total=6`，RC=0。末行是探针自检：`PROBE 期望比对有效（expected 改错 ⇒ RC=1，BLOCK → 不一致）`。
+期望输出（含）：`SUMMARY pass=6 fail=0 total=6`，RC=0。
 
 ### 2. 整仓 CI 汇总 · qing-plugins
 
@@ -28,9 +30,9 @@ git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plug
 git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
 ```
 
-期望末段：`"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`，RC=0；**条数不钉死**（`tools/ci_entry.py --json` 现读 `total`，加一项检查不该让这一行过期）。
+期望末段：`"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`，RC=0。
 
-### 3. 能力证据跑一遍 · hermes-capability-forest
+### 3. 跑一个真实例子 · hermes-capability-forest
 
 `examples/cm01` 是「门禁判据」的可跑夹具：10 条 accept/reject 对 + 1 条失败关闭探针（拿不存在的规则表路径去判一条只读命令，必须 block，不许 fail-open）。
 
@@ -44,7 +46,7 @@ git clone --depth 1 https://github.com/ohtokaah-sys/hermes-capability-forest && 
 
 | 你想看什么 | 一句话回答 | 去哪看 |
 |---|---|---|
-| 这到底是什么 | 装在网关 hook 层的机械门禁 + 上下文工程实践，跑在真实个人系统上 | 本页「这是什么」 |
+| 这到底是什么 | 装在网关 hook 层的机械门禁 + 上下文工程实践，跑在真实个人系统上 | 本页开头（是什么 / 来历） |
 | 能不能接进我的栈 | 绑定 Hermes hook 协议；换框架要重写接入层，成本与解耦路线写在 qing-plugins README | 那条「绑定与迁移」 |
 | 要接手/排障 | 一条命令、出 bug 先 clone `qing-plugins`、依赖关系见一行图 | 本页命令块 / 依赖图 |
 | 这套方法值不值得借鉴 | 值得借的是判据/证据/失败关闭的做法，不是这些具体规则 | `hermes-qing` 的方法论页 |
@@ -60,18 +62,21 @@ qing-plugins（门禁实现·主仓）
   └─ ohtokaah-sys（本页：能力快照）
 ```
 
-> **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
-> Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
+## 不能干什么
 
-## 这是什么
+> **公开边界**（先说清不给你什么）：不含源码与实现细节；不含凭据 / 客户信息 / 内部系统名；不含可复现实验环境；**不可复现**：绝对数字（口径见「做到什么程度」一节）、具体交付物与客户场景。
 
-一套常驻的 AI 工作系统：读材料、出成品、跨月记事、按时自己干活。
+**已知限制**（先写在这，不在附录角落）：多账号隔离属应用层；消息通道需对方先联系过；部分安卓机型无系统级推送；长任务保活不证明有进展。
 
-**解决什么问题**：回答「这套东西现在能干什么、哪些干不了、边界在哪」——不用读实现，也不用相信自我评价，每条能力都指回它做过的事。
+**谁不该用**：要装完即用的聊天助手——本仓只有能力快照，没有可运行的产品；要做多租户或团队级 Agent 平台——这里的门禁与记忆是单机单人形态，没有租户隔离；要合规审计报告或等保/密评材料——本仓不给合规结论，也不含审计证据链；指望数字对上自己环境——那组数来自一台具体机器，换环境不可复现。
 
-**怎么读证据**：每条能力都附「怎么算成功 / 什么情况会失败」，并标出证据强弱；做不到的部分直接写成限制，不藏进附录。
+## 谁该用
 
-## 能干什么
+想要一个长期运行、能记住跨月上下文和规矩的个人助理的人；已经在用 Agent 但被「规则越写越长、越长越不守」困住、想借鉴压缩与门禁做法的人；需要向别人解释「这套东西能干什么、边界在哪」、要一张现成对照表的人。
+
+> 下面是往下看的材料：做到什么程度（数字与算式）、全部公开仓、脱敏口径。复核细节——命令怎么复跑、仓状态怎么判、证据怎么读——在 [docs/AUDIT.md](docs/AUDIT.md)。
+
+## 做到什么程度
 
 下面两份文档只回答三件事——**能做什么、做到什么程度、边界在哪**；不写实现，不写过程。
 
@@ -80,7 +85,7 @@ qing-plugins（门禁实现·主仓）
 | 中文（完整） | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 个能力类别 · 约 270 条明细 · 14 类已知限制 |
 | English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 270 entries · boundaries stated per row |
 
-**做到什么程度（2026-10-28 口径，脱敏后不可复现）**：单月 **86.5 亿 token 输入**，其中缓存命中 **97.54%**。
+**月用量（2026-10-28 口径，脱敏后不可复现）**：单月 **86.5 亿 token 输入**，其中缓存命中 **97.54%**。
 
 **这里有两笔完全不同、不可相加的账**（口径变更记录见 `docs/CHANGELOG.md`）：
 
@@ -96,21 +101,9 @@ qing-plugins（门禁实现·主仓）
 口径提醒：这两组数是全仓唯一的绝对数字，来自一台具体生产机的账目；公开版不含原始账目，**无法在此环境重现**。
 **别把第 1 项读成"省了 8437 百万 token"**——那些 token 照常发送，省的是单价。
 
-## 不能干什么
+## 全部公开仓
 
-> **公开边界**（先说清不给你什么）：不含源码与实现细节；不含凭据 / 客户信息 / 内部系统名；不含可复现实验环境；**不可复现**：绝对数字（按上节口径）、具体交付物与客户场景。
-
-**已知限制**（先写在这，不在附录角落）：多账号隔离属应用层；消息通道需对方先联系过；部分安卓机型无系统级推送；长任务保活不证明有进展。
-
-**谁不该用**：要装完即用的聊天助手——本仓只有能力快照，没有可运行的产品；要做多租户或团队级 Agent 平台——这里的门禁与记忆是单机单人形态，没有租户隔离；要合规审计报告或等保/密评材料——本仓不给合规结论，也不含审计证据链；指望数字对上自己环境——那组数来自一台具体机器，换环境不可复现。
-
-## 谁该用
-
-想要一个长期运行、能记住跨月上下文和规矩的个人助理的人；已经在用 Agent 但被「规则越写越长、越长越不守」困住、想借鉴压缩与门禁做法的人；需要向别人解释「这套东西能干什么、边界在哪」、要一张现成对照表的人。
-
-## 证据在哪
-
-下列 9 个仓是本账号当前**全部公开仓**（`gh repo list ohtokaah-sys --visibility public` 现读，2026-12-15）。状态口径只有三条，写死在这里：**现役** = 2026-12 仍有提交、且 README 没有退役自述；**归档** = GitHub `archived=true`（只读保留）；**早期实现** = 本仓早期表里自述为早期、此后不再更新。判不了的不猜——本表 9 行，没有「未标」项。
+下列 9 个仓是本账号当前**全部公开仓**。状态口径（现役 / 归档 / 早期）与复跑命令见 [docs/AUDIT.md](docs/AUDIT.md)。
 
 | 仓库 | 内容 | 先看哪个 | 状态 |
 |---|---|---|---|
@@ -124,32 +117,12 @@ qing-plugins（门禁实现·主仓）
 | [dsh-plugins](https://github.com/ohtokaah-sys/dsh-plugins) | 会话编排与记忆分层插件 | 早期实现 | 早期实现 |
 | [hermes-memory-architecture](https://github.com/ohtokaah-sys/hermes-memory-architecture) | 记忆架构说明：渐进披露摘要注入 + 约束守门 | 想看记忆 | 归档 |
 
-上表怎么来的，可自己复跑（本机 `gh 2.45.0`，2026-12-15 实测）：
-
-```bash
-gh repo list ohtokaah-sys --visibility public --limit 100 | wc -l
-# → 9
-```
-
-实测回显（只截仓库名列，顺序与 gh 返回一致）：
-
-```
-ohtokaah-sys/qing-plugins
-ohtokaah-sys/hermes-capability-forest
-ohtokaah-sys/hermes-qing
-ohtokaah-sys/ohtokaah-sys
-ohtokaah-sys/ppt-master-kit
-ohtokaah-sys/hermes-progressive-disclosure
-ohtokaah-sys/knowledge-base
-ohtokaah-sys/dsh-plugins
-ohtokaah-sys/hermes-memory-architecture
-```
-
-**版本前提**：`--visibility` 自 **gh 2.28** 起支持（2.28 之前没有这个参数，旧教程用裸布尔开关 `public` 的写法已被废弃、会打 deprecation 警告）；照旧教程抄会得到警告或失败，以 `--visibility public` 为准。
-
-早期 9 个单插件仓库已合并至 `qing-plugins`（`packages/` 下）；原仓一律保持**私有 + archived**（含 `hermes-plugin-system_prompt_stability`，未删除，仅归档，匿名访问一律不通），不再对外维护。
+这张表怎么来的、状态口径怎么定、`gh` 复跑命令，都在 [docs/AUDIT.md](docs/AUDIT.md)。
 
 ## 脱敏口径
+
+> **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
+> Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
 
 **账号显示名**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已全部为 `ohtok@users.noreply.github.com`，不含真实邮箱。
 

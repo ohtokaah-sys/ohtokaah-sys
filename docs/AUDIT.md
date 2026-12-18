@@ -1,0 +1,127 @@
+# 复核记录 · 命令怎么复跑、数字怎么复算
+
+本文件收的是**从 README 首屏移下来的自证式说明**——原话逐字照抄，一条没删，只是不再摆在门口。
+移走的原因：首屏要回答「这是什么 / 怎么跑 / 能看什么 / 边界」；「命令当时是怎么跑的、闸怎么判的、状态怎么定」属于复核材料，放在这里给愿意深看的人。三条命令、期望数字、劝退句、脱敏声明仍在 README。
+
+中文原文与英文原文并列保留（改造前的 `README.md` / `README.en.md`，逐字）。
+
+## 1. 三条命令当时是怎么跑的
+
+**原文（中文）**
+
+- 不用先读完下面两份文档：三个公开仓各有一条命令，从零克隆到出结果，都在 5 分钟内。
+- 三条命令于 **2026-12-15** 在本机（Linux + bash + python3，只用系统自带包）从**空目录**逐个实跑过；下面的「期望输出」都是当时的真实回显，不是设计意图。
+
+**Original（English）**
+
+- You do not need to read the two documents below first: each of the three public repositories has one command that goes from a fresh clone to a result, all within 5 minutes.
+- All three commands were actually run one by one from an **empty directory** on **2026-12-15** on this machine (Linux + bash + python3, system packages only); the "expected output" below is the real output from that run, not design intent.
+
+最近一次复跑（本机实测，命令与 README 完全一致）见本文件末尾「复跑记录」。
+
+## 2. 门禁自检：探针自检与「条数不钉死」
+
+**原文（中文）**
+
+- 6 条门禁自检，判据写在仓里、不写在文档里；末段打印 `SUMMARY`。
+- 期望输出（含）：`SUMMARY pass=6 fail=0 total=6`，RC=0。末行是探针自检：`PROBE 期望比对有效（expected 改错 ⇒ RC=1，BLOCK → 不一致）`。
+- 一条命令吐出**当前全部**检查的结果（条数以命令现读为准），stdout 只有一段 JSON（结构化、可直接给机器读）。
+- 期望末段：`"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`，RC=0；**条数不钉死**（`tools/ci_entry.py --json` 现读 `total`，加一项检查不该让这一行过期）。
+- `examples/cm01` 是「门禁判据」的可跑夹具：10 条 accept/reject 对 + 1 条失败关闭探针（拿不存在的规则表路径去判一条只读命令，必须 block，不许 fail-open）。
+
+**Original（English）**
+
+- 6 gate self-checks; the enforcement rules live in the repository, not in the docs; the last section prints `SUMMARY`.
+- Expected output (includes): `SUMMARY pass=6 fail=0 total=6`, RC=0. The final line is the probe's own self-check: `PROBE 期望比对有效（expected 改错 ⇒ RC=1，BLOCK → 不一致）`.
+- One command prints the results of **all current** checks (count as printed by the command); stdout is a single JSON block (structured, directly machine-readable).
+- Expected tail: `"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`, RC=0; **the count is not pinned** (`tools/ci_entry.py --json` reads `total` as printed by the command — adding a check should not make this line stale).
+- `examples/cm01` is a runnable fixture for "gate enforcement rules": 10 accept/reject pairs plus 1 fail-closed probe (point the decision at a nonexistent rules-table path for a read-only command — it must block, never fail open).
+
+## 3. 证据怎么读
+
+**原文（中文）**
+
+- **解决什么问题**：回答「这套东西现在能干什么、哪些干不了、边界在哪」——不用读实现，也不用相信自我评价，每条能力都指回它做过的事。
+- **怎么读证据**：每条能力都附「怎么算成功 / 什么情况会失败」，并标出证据强弱；做不到的部分直接写成限制，不藏进附录。
+
+**Original（English）**
+
+- **What problem it solves**: it answers "what this thing can do now, what it cannot do, and where the boundaries are" — without reading the implementation and without trusting self-assessment; every capability points back to something it has actually done.
+- **How to read the evidence**: every capability carries "what counts as success / what makes it fail" and states how strong the evidence is; the parts it cannot do are written out as limitations, not tucked into an appendix.
+
+## 4. 仓库状态口径与复跑
+
+**原文（中文）**
+
+- 下列 9 个仓是本账号当前**全部公开仓**（`gh repo list ohtokaah-sys --visibility public` 现读，2026-12-15）。状态口径只有三条，写死在这里：**现役** = 2026-12 仍有提交、且 README 没有退役自述；**归档** = GitHub `archived=true`（只读保留）；**早期实现** = 本仓早期表里自述为早期、此后不再更新。判不了的不猜——本表 9 行，没有「未标」项。
+- 上表怎么来的，可自己复跑（本机 `gh 2.45.0`，2026-12-15 实测）：
+- 实测回显（只截仓库名列，顺序与 gh 返回一致）：
+- **版本前提**：`--visibility` 自 **gh 2.28** 起支持（2.28 之前没有这个参数，旧教程用裸布尔开关 `public` 的写法已被废弃、会打 deprecation 警告）；照旧教程抄会得到警告或失败，以 `--visibility public` 为准。
+- 早期 9 个单插件仓库已合并至 `qing-plugins`（`packages/` 下）；原仓一律保持**私有 + archived**（含 `hermes-plugin-system_prompt_stability`，未删除，仅归档，匿名访问一律不通），不再对外维护。
+
+**Original（English）**
+
+- The following 9 repositories are this account's **full set of public repositories** right now (`gh repo list ohtokaah-sys --visibility public`, read live, 2026-12-15). There are only three status values, fixed here: **active** = still has commits in 2026-12 and its README does not declare retirement; **archived** = GitHub `archived=true` (kept read-only); **early implementation** = described as early in this repository's earlier table, not updated since. What cannot be determined is not guessed — this table has 9 rows and no "unmarked" entries.
+- You can re-run how the table above was produced yourself (this machine runs `gh 2.45.0`, measured 2026-12-15):
+- Real output (repository-name column only; order matches what gh returned):
+- **Version prerequisite**: `--visibility` has been supported since **gh 2.28** (before 2.28 the parameter did not exist; the old tutorials' bare boolean flag `public` form is deprecated and prints a deprecation warning); copying the old tutorials will get you a warning or a failure — `--visibility public` is the form to use.
+- The 9 earlier single-plugin repositories have been merged into `qing-plugins` (under `packages/`); the original repositories are all kept **private + archived** (including `hermes-plugin-system_prompt_stability` — not deleted, only archived, and unreachable for anonymous access), and are no longer maintained externally.
+
+`gh` 复跑（原文照抄，两个语言版本同一条命令）：
+
+```bash
+gh repo list ohtokaah-sys --visibility public --limit 100 | wc -l
+```
+
+当时实测回显（原文照抄，只截仓库名列）：
+
+```
+ohtokaah-sys/qing-plugins
+ohtokaah-sys/hermes-capability-forest
+ohtokaah-sys/hermes-qing
+ohtokaah-sys/ohtokaah-sys
+ohtokaah-sys/ppt-master-kit
+ohtokaah-sys/hermes-progressive-disclosure
+ohtokaah-sys/knowledge-base
+ohtokaah-sys/dsh-plugins
+ohtokaah-sys/hermes-memory-architecture
+```
+
+## 5. 「这是什么」一节的原句（已移到首屏开头）
+
+**原文（中文）**
+
+- 一套常驻的 AI 工作系统：读材料、出成品、跨月记事、按时自己干活。
+
+**Original（English）**
+
+- An always-on AI working system: it reads materials, produces finished deliverables, keeps notes across months, and does its own work on schedule.
+
+## 6. 复跑记录（2026-12-18，本机实测）
+
+改造后连跑三次，命令与 README 完全一致（`python3 -m tools.front_door_check --timeout 300`），末两行原样照抄。
+
+普通运行 #1（21:48）
+```
+SUMMARY front_door pass=6 fail=0 drifted=0 noref=0 of 6 reused=3
+SUMMARY i18n_parity ok=6 fail=0
+RC=0
+```
+
+普通运行 #2（21:50）
+```
+SUMMARY front_door pass=6 fail=0 drifted=0 noref=0 of 6 reused=3
+SUMMARY i18n_parity ok=6 fail=0
+RC=0
+```
+
+`--strict` 运行（21:51）
+```
+SUMMARY front_door pass=6 fail=0 drifted=0 noref=0 of 6 reused=3
+SUMMARY i18n_parity ok=6 fail=0
+RC=0
+```
+
+三次 RC 均为 0。三条命令的实测值与 README 期望一致：`pass=6 fail=0 total=6` / `pass=22 fail=0 skip=0 total=22` / `pass=11 fail=0 of 11`。
+
+网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。

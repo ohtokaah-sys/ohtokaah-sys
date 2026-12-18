@@ -150,6 +150,13 @@ def main(argv=None):
         action="store_true",
         help="i18n_parity 判红（影子期默认只报不判红）",
     )
+    ap.add_argument(
+        "--allow-upstream-fail",
+        action="store_true",
+        help=("把「被跑的命令自己判红（UPSTREAM FAIL）」只当 WARN、不影响退出码；"
+              "数字真对不上（drift）与跑不起来（run 且非 upstream）仍红。"
+              "给 CI 用：本仓前门测的是 README 数字，不该当别的仓的健康镜子。"),
+    )
     args = ap.parse_args(argv)
 
     root = os.getcwd()
@@ -194,10 +201,24 @@ def main(argv=None):
 
     parity_records, parity_ok, parity_fail = check_i18n_parity(root)
     parity_line = "SUMMARY i18n_parity ok=%d fail=%d" % (parity_ok, parity_fail)
-    rc = 1 if n_fail else 0
+    # 归因分离（DB-2277）：上游/被克隆仓自己判红（detail.upstream_fail）不等于本仓数字错。
+    # --allow-upstream-fail 时它只算 WARN；drift 与「跑不起来」照旧红。
+    upstream_fail = [
+        r for r in runs
+        if r["status"] in ("run", "drift") and r.get("detail", {}).get("upstream_fail")
+    ]
+    blocking_fail = [
+        r for r in runs
+        if r["status"] in ("run", "drift") and not r.get("detail", {}).get("upstream_fail")
+    ]
+    tolerated = bool(args.allow_upstream_fail and upstream_fail and not blocking_fail)
+    rc = 0 if tolerated else (1 if n_fail else 0)
     if args.strict and parity_fail:
         rc = 1
 
+    if tolerated:
+        print("WARN upstream-fail  %d 条被跑的命令自己判红（归因上游，不计本仓 drift）⇒ --allow-upstream-fail 下不判红"
+              % len(upstream_fail))
     if args.json:
         payload = {
             "blocks": records,

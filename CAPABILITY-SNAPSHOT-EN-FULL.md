@@ -1,11 +1,13 @@
 # Capability Snapshot — full edition
 
-> **Version**: 2026-10-28, v3 (English full edition; numbering follows the Chinese v3)
+> **Version**: 2026-12-20, v4 (English full edition; numbering follows the Chinese v4)
 > **Readers**: external parties and leadership. Sections I–III give enough to form a judgement; the tables are the per-capability record, for verification rather than reading end to end.
 > **Convention**: this document states only *what it can do, how far it goes, and where it stops*. Implementation detail and internal process stay in a separate internal ledger.
 > **Scope**: describes one single-machine deployment. Configuration, data and integration for a specific organisation are delivered separately and are not promised here.
 > **Figures**: change with use; confirm against the latest on-site check before quoting them externally.
 > **Maintenance**: updated irregularly — when a capability changes at the level of *have / don't have* or *can / can't*, and before any external submission; each update ends with the three check numbers (main body covered / appended judged / appended unjudged).
+> **Check readings (read on 2026-12-20)**: main body covered **243/243** | appended judged **497/497** | appended unjudged **0**. Basis: entry-by-entry comparison against the internal authoritative edition; all three numbers must appear together for the check to pass. This is the public edition — 3 entries tied to a named customer or an intranet environment are withheld, so it carries 3 capability rows fewer than the authoritative edition.
+> **as_of**: 2026-12-20. Every figure here was read on that date and is not reproducible after desensitisation; figures change with use, so confirm against the latest on-site check before quoting.
 > **Public edition notice** — This is a desensitized public edition. Some capabilities and results cannot be reproduced or verified here; desensitization may cause information loss.
 
 ## How to read
@@ -13,7 +15,7 @@
 - **Leadership / external readers**: read Sections I–III only, about five minutes.
 - **Looking up one capability**: use the scenario index in Section IV, or go straight to Chapters V–XVII.
 - **Judging risk**: read the "Boundary" column first, then Appendix A. The boundary is the other half of the capability.
-- **What not to do**: do not read the roughly 270 rows cover to cover. It is a reference, not a briefing.
+- **What not to do**: do not read the two-hundred-odd rows cover to cover. It is a reference, not a briefing.
 
 ---
 
@@ -398,10 +400,10 @@ The change is not "writing faster". It is four things:
 
 | No. | Capability | What it does | Boundary | Ref |
 |---|---|---|---|---|
-| 16.01 | Standard procedure library | each procedure = trigger + steps + known pitfalls + verification | 320+ registered; count is not quality, look up on demand | T01 |
+| 16.01 | Standard procedure library | each procedure = trigger + steps + known pitfalls + verification | the register is large and its exact count is not disclosed; count is not quality, look up on demand | T01 |
 | 16.02 | Meta-methods | eight methods about how to work: procedure design, proposal stress-testing, strategy design, improvement loop | does not handle tasks directly; governs the quality of procedures | T02 |
 | 16.03 | Capability allocation | each task uses the capability that suits it: reasoning, vision, speech, structured material | fixed convention; changes need separate authorisation | T03 |
-| 16.04 | Fixed procedure library | deterministic work runs as a fixed procedure: no model usage, no invention, identical result each time | 370+ registered; still checked before going live | T09 |
+| 16.04 | Fixed procedure library | deterministic work runs as a fixed procedure: no model usage, no invention, identical result each time | the register is large and its exact count is not disclosed; still checked before going live | T09 |
 | 16.05 | Tool evaluation | a new tool compared against the existing set, classified as replacement / complement / addition / unnecessary | classification is a human call | T25 |
 | 16.06 | Web automation testing | opens pages, operates them, screenshots, checks the page's own feedback | covers only paths already scripted | T26 |
 | 16.07 | Session migration | reuses an existing sign-in instead of signing in repeatedly | sessions expire | T27 |
@@ -410,6 +412,7 @@ The change is not "writing faster". It is four things:
 | 16.10 | Maps and routes | fetches places, routes and distances and renders an offline-openable map page | no live traffic | T140 |
 | 16.11 | Lodging comparison | queries two lodging platforms at once and compares price and location | prices move; verify at the moment of use | T127 |
 | 16.12 | Customer-specific delivery | brand, feature scope and install path are customised per customer, delivered as one package with an upgrade path | scope must be agreed first | T97 |
+| 16.16 | Long-material panel review | an oversized document (report, proposal, checklist) is split into volumes, reviewed volume by volume and then aggregated across volumes; findings are graded must-fix / suggested / reference and each traces back to its source text | volumes are cut on headings and length; cross-volume conflicts still need a human call; cost grows with the number of volumes | T1333 |
 
 ## XVII. Multiple users
 
@@ -463,13 +466,16 @@ Listed so that coverage can be verified; they are not current capabilities:
 
 | Item | Value |
 |---|---|
-| Covered here | 263 (seventeen capability areas) + 8 (Appendix B) = 271 rows |
-| Ledger entries in total | 395 (243 in the main body + 152 appended, including the two entries this mechanism added about itself) |
+| Covered here | 264 capability rows (seventeen capability areas) + 8 non-capability records (Appendix B) = 272 rows. Basis: mechanical row count, 2026-12-20 |
+| Authoritative edition (read on 2026-12-20) | main body covered 243/243; appended judged 497/497; appended unjudged 0; capability rows 275 (including the 8 Appendix B rows) + 14 known limitations |
+| Registration entries in total | 740 (243 in the main body + 497 appended). Basis: live reading, 2026-12-20; this is the registration total, not the ledger-entry count |
+| Judgement-ledger entries | 497 (= the appended count, judged one by one; the 243 main-body entries are matched row by row and not counted twice). Basis: same reading |
+| Judgement breakdown | of the 497 appended: 34 perceptible capabilities, 5 non-capability, 458 internal operations and governance |
 | Merged into one row | 5 (two ends of one capability shown as a single row; see the Ref column) |
-| Deliberately not in this document | 119 (internal operations, defect fixes, governance and clean-up records; each judged in an internal ledger, and any unjudged entry fails the check) |
-| Verification | 243 main-body entries matched one by one; 152 appended entries judged one by one; a missing row, a duplicate or any unjudged entry fails the run |
+| Difference between editions | this edition holds 3 rows fewer than the authoritative one (16.13–16.15 are tied to a customer and to an intranet environment and are withheld) and restores 16.16; so 264 = 267 − 3 (the authoritative 275 includes the 8 Appendix B rows) |
+| Verification | 243 main-body entries matched one by one; 497 appended entries judged one by one; a missing row, a duplicate or any unjudged entry fails the run |
 | Reading the check | three numbers are always reported: main body covered / appended judged / appended unjudged; "fully covered" alone is not a pass |
-| Watermark | judgement as of 2026-10-28; entries added later count only once they are judged |
+| Watermark | judgement as of 2026-12-20 (that day's reading: 243/243, 497/497, 0 unjudged); entries added later count only once judged |
 | Traceability | follow the "Ref" column back into the ledger, where each entry carries its last verification date and method |
 
 **Maintenance rules**
@@ -477,7 +483,7 @@ Listed so that coverage can be verified; they are not current capabilities:
 1. When the ledger gains an entry, this document gains a row; otherwise the check fails.
 2. Prohibited here: implementation detail, internal process, change history, file paths, device addresses, real names, personal accounts, cost bookkeeping.
 3. One row, one sentence per cell. If it does not fit, the capability itself is not yet clear.
-4. Gaps in numbering are expected (Chapter XV omits 15.14 and 15.21, moved to Appendix B); a new capability takes the highest number in its area plus one.
+4. Gaps in numbering are expected (Chapter XV omits 15.14 and 15.21, moved to Appendix B; Chapter XVI omits 16.13–16.15, three rows tied to a customer and to an intranet environment and not published); a new capability takes the highest number in its area plus one.
 5. A new ledger entry is judged first: only a perceptible capability, deliverable or channel earns a row here; internal operations and defect fixes stay in the internal judgement ledger.
 6. Every update reports the three check numbers (main body covered / appended judged / appended unjudged); missing any of them is not a completed update.
 
@@ -485,7 +491,8 @@ Listed so that coverage can be verified; they are not current capabilities:
 |---|---|---|
 | v1 | 2026-10-28 | First full English edition, 243/243 coverage, seventeen areas |
 | v2 | 2026-10-28 | Covers the appended region: 25 new capability rows, 3 Appendix B entries; check now reports three numbers |
-| — | — | Note: English v2 == Chinese v3 (same edition, earlier numbering). |
+| v4 | 2026-12-20 | Restores 16.16 (long-material panel review); every Appendix C figure recomputed from a live reading (the old 395 and 119 were the 2026-10-28 watermark and are void); header regains the three check numbers and as_of |
+| — | — | Note: English v2 == Chinese v3 (same edition, earlier numbering); from v4 the English edition number follows the Chinese one. |
 
 ---
 

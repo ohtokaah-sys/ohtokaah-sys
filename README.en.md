@@ -82,8 +82,8 @@ The two documents below answer only three things — **what it can do, to what d
 
 | Version | Document | Scale |
 |---|---|---|
-| Chinese (full) | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 capability categories · about 270 entries · 14 classes of known limitations |
-| English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 270 entries · boundaries stated per row |
+| Chinese (full) | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 capability categories · 272 entries (including 8 non-capability records) · 14 classes of known limitations |
+| English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 272 entries · boundaries stated per row |
 
 **Monthly usage (2026-10-28 basis; not reproducible after desensitization)**: in a single month, **8.65 billion (86.5 亿) tokens of input**, of which cache hits were **97.54%**.
 

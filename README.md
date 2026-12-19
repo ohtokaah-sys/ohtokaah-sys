@@ -82,8 +82,8 @@ qing-plugins（门禁实现·主仓）
 
 | 版本 | 文档 | 规模 |
 |---|---|---|
-| 中文（完整） | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 个能力类别 · 约 270 条明细 · 14 类已知限制 |
-| English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 270 entries · boundaries stated per row |
+| 中文（完整） | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 个能力类别 · 272 条明细（含 8 条非能力记录）· 14 类已知限制 |
+| English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 272 entries · boundaries stated per row |
 
 **月用量（2026-10-28 口径，脱敏后不可复现）**：单月 **86.5 亿 token 输入**，其中缓存命中 **97.54%**。
 

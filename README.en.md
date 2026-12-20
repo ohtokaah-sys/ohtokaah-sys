@@ -85,6 +85,8 @@ The two documents below answer only three things — **what it can do, to what d
 | Chinese (full) | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 capability categories · 272 entries (including 8 non-capability records) · 14 classes of known limitations |
 | English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 272 entries · boundaries stated per row |
 
+> The filename keeps the first-edition date `2026-10-28` (stable external links); both documents carry **the 4th edition, 2026-12-20**.
+
 **Monthly usage (2026-10-28 basis; not reproducible after desensitization)**: in a single month, **8.65 billion (86.5 亿) tokens of input**, of which cache hits were **97.54%**.
 
 **There are two completely different accounts here, which cannot be added together** (basis changes are recorded in `docs/CHANGELOG.md`):

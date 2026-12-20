@@ -1,6 +1,7 @@
 # Capability Snapshot — full edition
 
 > **Version**: 2026-12-20, v4 (English full edition; numbering follows the Chinese v4)
+> **Filename**: keeps the first-edition date `2026-10-28` (stable external links, not renamed); the content is **the 4th edition, 2026-12-20**.
 > **Readers**: external parties and leadership. Sections I–III give enough to form a judgement; the tables are the per-capability record, for verification rather than reading end to end.
 > **Convention**: this document states only *what it can do, how far it goes, and where it stops*. Implementation detail and internal process stay in a separate internal ledger.
 > **Scope**: describes one single-machine deployment. Configuration, data and integration for a specific organisation are delivered separately and are not promised here.

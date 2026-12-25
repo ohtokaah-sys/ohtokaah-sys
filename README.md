@@ -74,7 +74,7 @@ qing-plugins（门禁实现·主仓）
 
 想要一个长期运行、能记住跨月上下文和规矩的个人助理的人；已经在用 Agent 但被「规则越写越长、越长越不守」困住、想借鉴压缩与门禁做法的人；需要向别人解释「这套东西能干什么、边界在哪」、要一张现成对照表的人。
 
-> 下面是往下看的材料：做到什么程度（数字与算式）、全部公开仓、脱敏口径。复核细节——命令怎么复跑、仓状态怎么判、证据怎么读——在 [docs/AUDIT.md](docs/AUDIT.md)。
+> 下面是往下看的材料：做到什么程度（数字与算式）、自有公开仓、脱敏口径。复核细节——命令怎么复跑、仓状态怎么判、证据怎么读——在 [docs/AUDIT.md](docs/AUDIT.md)。
 
 ## 做到什么程度
 
@@ -103,16 +103,16 @@ qing-plugins（门禁实现·主仓）
 口径提醒：这两组数是全仓唯一的绝对数字，来自一台具体生产机的账目；公开版不含原始账目，**无法在此环境重现**。
 **别把第 1 项读成"省了 8437 百万 token"**——那些 token 照常发送，省的是单价。
 
-## 全部公开仓
+## 自有公开仓
 
-下列 9 个仓是本账号当前**全部公开仓**。状态口径（现役 / 归档 / 早期）与复跑命令见 [docs/AUDIT.md](docs/AUDIT.md)。
+下列 9 个仓是本账号当前**全部自有公开仓**；另有 1 个上游 fork（[hermes-agent-1](https://github.com/ohtokaah-sys/hermes-agent-1)，用于向上游提交 PR），不计入自有仓。状态口径（现役 / 归档 / 早期）与复跑命令见 [docs/AUDIT.md](docs/AUDIT.md)。
 
 | 仓库 | 内容 | 先看哪个 | 状态 |
 |---|---|---|---|
 | [hermes-progressive-disclosure](https://github.com/ohtokaah-sys/hermes-progressive-disclosure) | 上下文工程案例：239KB → 34KB 的做法、数字与代码片段 | ← 建议从这里进 | 现役 |
 | [qing-plugins](https://github.com/ohtokaah-sys/qing-plugins) | 网关层机械门禁插件集（9 个包：3 个拦截、2 个已退役、4 个建议/提醒/观测；含测试与 CI） | 想看代码 | 现役 |
 | [hermes-qing](https://github.com/ohtokaah-sys/hermes-qing) | 为什么这么设计：三条命题 + 32 处定制点 | 想看判断 | 现役 |
-| [hermes-capability-forest](https://github.com/ohtokaah-sys/hermes-capability-forest) | 能力地图证据层：46 条能力，每条含判据/失败模式/可移植性/证据 | 想看边界 | 现役 |
+| [hermes-capability-forest](https://github.com/ohtokaah-sys/hermes-capability-forest) | 能力地图证据层：每条含判据/失败模式/可移植性/证据（条数以该仓 `capabilities/CM-*.md` 现读为准） | 想看边界 | 现役 |
 | [ppt-master-kit](https://github.com/ohtokaah-sys/ppt-master-kit) | PPT 设计 DNA 工具链：抽取 / 映射 / 对比 / 重做 | 想看工具链 | 现役 |
 | [knowledge-base](https://github.com/ohtokaah-sys/knowledge-base) | 方法论文章（发布隐私审计、门禁设计等） | 想看方法 | 现役 |
 | [ohtokaah-sys](https://github.com/ohtokaah-sys/ohtokaah-sys) | 本仓：两份能力快照 | 想看全景 | 现役 |
@@ -126,6 +126,6 @@ qing-plugins（门禁实现·主仓）
 > **脱敏说明**：本仓是个人 AI 工作系统的公开版能力快照——只写「做了什么、做到什么程度」，不写实现细节、不含凭据、不含他人信息、不含客户与内部系统名。
 > Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
 
-**账号显示名**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。提交者身份已统一为 GitHub 的 noreply 邮箱（具体地址不在此写出，避免被扫描器当成凭据面），不含真实邮箱。
+**账号显示名**：本账号的 GitHub 显示名为 `yang`，属于**账号标识**，不在本仓脱敏范围内（脱敏针对的是能力条目里的家庭/客户/内网/主机/人名等可识别细节）。当前及后续提交使用 GitHub 的 noreply 邮箱（具体地址不在此写出，避免被扫描器当成凭据面）；历史中少量早期或合并提交可能含个人邮箱（未重写历史）。
 
-Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); no real email address appears.
+Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. Current and future commits use GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); a small number of early or merge commits in history may contain a personal email address (history has not been rewritten).

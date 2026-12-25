@@ -74,7 +74,7 @@ qing-plugins (gate implementations · main repository)
 
 People who want a personal assistant that runs long-term and remembers context and rules across months; people already using an agent but stuck in "the rules keep getting longer, and the longer they get the less they are followed", who want to borrow the compaction and gate practices; people who have to explain to someone else "what this thing can do and where its boundaries are" and want a ready-made comparison table.
 
-> Below: how far it goes (numbers and basis), every public repository, and the desensitization scope. Verification details — how to re-run the commands, how repository status is judged, how to read the evidence — are in [docs/AUDIT.md](docs/AUDIT.md).
+> Below: how far it goes (numbers and basis), self-owned public repositories, and the desensitization scope. Verification details — how to re-run the commands, how repository status is judged, how to read the evidence — are in [docs/AUDIT.md](docs/AUDIT.md).
 
 ## How far it goes
 
@@ -103,16 +103,16 @@ input hit $0.003 (off-peak) – $0.006 (peak), peak = off-peak × 2. **The unit 
 A note on basis: these two sets of figures are the only absolute numbers in the whole repository, taken from the books of one specific production machine; the public edition does not include the raw books, and **they cannot be reproduced in this environment**.
 **Do not read item 1 as "8437 million tokens were saved"** — those tokens were sent as usual; what was saved is the unit price.
 
-## All public repositories
+## Self-owned public repositories
 
-The following 9 repositories are this account's **full set of public repositories**. The status basis (active / archived / early) and the re-run command are in [docs/AUDIT.md](docs/AUDIT.md).
+The following 9 repositories are this account's **full set of self-owned public repositories**; there is also 1 upstream fork ([hermes-agent-1](https://github.com/ohtokaah-sys/hermes-agent-1), used for pull requests to the upstream), not counted among the self-owned repositories. The status basis (active / archived / early) and the re-run command are in [docs/AUDIT.md](docs/AUDIT.md).
 
 | Repository | Contents | Where to start | Status |
 |---|---|---|---|
 | [hermes-progressive-disclosure](https://github.com/ohtokaah-sys/hermes-progressive-disclosure) | Context-engineering case study: how 239KB became 34KB, with figures and code excerpts | ← recommended entry point | active |
 | [qing-plugins](https://github.com/ohtokaah-sys/qing-plugins) | Gateway-layer mechanical gate plugin set (9 packages: 3 interception, 2 retired, 4 advisory/reminder/observability; tests and CI included) | you want to see code | active |
 | [hermes-qing](https://github.com/ohtokaah-sys/hermes-qing) | Why it is designed this way: three propositions + 32 customization points | you want to see the judgement | active |
-| [hermes-capability-forest](https://github.com/ohtokaah-sys/hermes-capability-forest) | Evidence layer of the capability map: 46 capabilities, each with enforcement rules / failure modes / portability / evidence | you want to see the boundaries | active |
+| [hermes-capability-forest](https://github.com/ohtokaah-sys/hermes-capability-forest) | Evidence layer of the capability map: each capability with enforcement rules / failure modes / portability / evidence (count as read live from that repo's `capabilities/CM-*.md`) | you want to see the boundaries | active |
 | [ppt-master-kit](https://github.com/ohtokaah-sys/ppt-master-kit) | PPT design-DNA toolchain: extract / map / compare / redo | you want to see the toolchain | active |
 | [knowledge-base](https://github.com/ohtokaah-sys/knowledge-base) | Methodology articles (release privacy audit, gate design, etc.) | you want to see the method | active |
 | [ohtokaah-sys](https://github.com/ohtokaah-sys/ohtokaah-sys) | This repository: two capability snapshots | you want the whole picture | active |
@@ -126,6 +126,6 @@ How this table was produced, how the status column is judged, and the `gh` re-ru
 > **Desensitization note**: this repository is the desensitized public edition of a personal AI working system's capability snapshot — it writes only "what was done and to what degree", not implementation details; it contains no credentials, no third-party personal information, no customer or internal system names.
 > Public edition notice: this repository is a desensitized capability snapshot, not the system itself. No credentials, no third-party personal data, no customer scenarios.
 
-**Account display name**: this account's GitHub display name is `yang`, which is an **account identifier** and outside this repository's desensitization scope (desensitization targets identifiable details in capability entries — family, customer, intranet, host, personal names and the like). All commits are now authored with GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); no real email address appears.
+**Account display name**: this account's GitHub display name is `yang`, which is an **account identifier** and outside this repository's desensitization scope (desensitization targets identifiable details in capability entries — family, customer, intranet, host, personal names and the like). Current and future commits use GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); a small number of early or merge commits in history may contain a personal email address (history has not been rewritten).
 
-Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. All commits are authored with GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); no real email address appears.
+Display-name scope: the account display name `yang` is an account identifier, not a personal name; it is outside this repository's redaction scope. Current and future commits use GitHub's noreply address (the literal address is intentionally not spelled out here, so a scanner does not read it as a credential surface); a small number of early or merge commits in history may contain a personal email address (history has not been rewritten).

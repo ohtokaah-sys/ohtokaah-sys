@@ -53,7 +53,7 @@
 
 **原文（中文）**
 
-- 下列 9 个仓是本账号当前**全部公开仓**（`gh repo list ohtokaah-sys --visibility public` 现读，2026-12-15）。状态口径只有三条，写死在这里：**现役** = 2026-12 仍有提交、且 README 没有退役自述；**归档** = GitHub `archived=true`（只读保留）；**早期实现** = 本仓早期表里自述为早期、此后不再更新。判不了的不猜——本表 9 行，没有「未标」项。
+- 下列 9 个仓是本账号当前**全部自有公开仓**（`gh repo list ohtokaah-sys --visibility public` 现读，2026-12-15 为 9 个自有 + 1 个上游 fork `hermes-agent-1`，共 10 个公开仓；fork 用于向上游提 PR，不计入自有仓）。状态口径只有三条，写死在这里：**现役** = 2026-12 仍有提交、且 README 没有退役自述；**归档** = GitHub `archived=true`（只读保留）；**早期实现** = 本仓早期表里自述为早期、此后不再更新。判不了的不猜——本表 9 行（自有仓），没有「未标」项。
 - 上表怎么来的，可自己复跑（本机 `gh 2.45.0`，2026-12-15 实测）：
 - 实测回显（只截仓库名列，顺序与 gh 返回一致）：
 - **版本前提**：`--visibility` 自 **gh 2.28** 起支持（2.28 之前没有这个参数，旧教程用裸布尔开关 `public` 的写法已被废弃、会打 deprecation 警告）；照旧教程抄会得到警告或失败，以 `--visibility public` 为准。
@@ -61,7 +61,7 @@
 
 **Original（English）**
 
-- The following 9 repositories are this account's **full set of public repositories** right now (`gh repo list ohtokaah-sys --visibility public`, read live, 2026-12-15). There are only three status values, fixed here: **active** = still has commits in 2026-12 and its README does not declare retirement; **archived** = GitHub `archived=true` (kept read-only); **early implementation** = described as early in this repository's earlier table, not updated since. What cannot be determined is not guessed — this table has 9 rows and no "unmarked" entries.
+- The following 9 repositories are this account's **full set of self-owned public repositories** right now (`gh repo list ohtokaah-sys --visibility public`, read live, 2026-12-15: 9 self-owned + 1 upstream fork `hermes-agent-1`, 10 public repositories in total; the fork is used for pull requests to the upstream and is not counted as self-owned). There are only three status values, fixed here: **active** = still has commits in 2026-12 and its README does not declare retirement; **archived** = GitHub `archived=true` (kept read-only); **early implementation** = described as early in this repository's earlier table, not updated since. What cannot be determined is not guessed — this table has 9 rows (self-owned) and no "unmarked" entries.
 - You can re-run how the table above was produced yourself (this machine runs `gh 2.45.0`, measured 2026-12-15):
 - Real output (repository-name column only; order matches what gh returned):
 - **Version prerequisite**: `--visibility` has been supported since **gh 2.28** (before 2.28 the parameter did not exist; the old tutorials' bare boolean flag `public` form is deprecated and prints a deprecation warning); copying the old tutorials will get you a warning or a failure — `--visibility public` is the form to use.
@@ -86,6 +86,9 @@ ohtokaah-sys/knowledge-base
 ohtokaah-sys/dsh-plugins
 ohtokaah-sys/hermes-memory-architecture
 ```
+
+（2026-12-26 现读新增 1 个公开仓 `ohtokaah-sys/hermes-agent-1`，GitHub 标为 `public, fork`，是上游 fork、不计入自有仓；上表仍为 9 个自有仓。）
+(Read live on 2026-12-26: one more public repository, `ohtokaah-sys/hermes-agent-1`, marked `public, fork` on GitHub — an upstream fork, not counted among the self-owned repositories; the table above remains 9 self-owned repositories.)
 
 ## 5. 「这是什么」一节的原句（已移到首屏开头）
 

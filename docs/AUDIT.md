@@ -131,6 +131,8 @@ RC=0
 
 > 2026-12-26 复跑（迭代8 R1→R3）：第二条命令的期望值已随代码现数变为 `pass=25 fail=0 skip=0 total=25`（本机 fresh clone `--depth 2` 实测 RC=0；R1 时为 23，R3 接线新增 `meta_r3` 与 `name_hygiene` 两步后为 25）；README 命令块已把该条 `--depth 1` 改成 `--depth 2`（`declaration` 检查需要 `HEAD~1`）。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。森林仓那条同日复跑（2026-12-26 17:34 +08，本地 fresh clone `fe6270f`，无需出网，`bash examples/cm01/run.sh`）：RC=0，末行 `SUMMARY cm01 pass=11 fail=0 of 11`（只依赖本仓 + python3 标准库，不需 qing 兄弟仓）。
 
+> 2026-12-27 复跑（迭代9 R4）：第二条命令的期望值随代码现数变为 `pass=27 fail=0 skip=0 total=27`（R3b/R3c 新增 `declarations` 与 `attack_surface` 两步）；且该条命令改为**全量 clone**（去掉 `--depth 2`）——`gen_declarations --check` 需 `git log --all` 全历史别名计数，shallow clone 下现算只见可见提交（会得 0），自 2026-12-27 起 shallow 一律返回 `UNVERIFIED` rc=2（不误红、不装绿），full clone 才严格 `--check`。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。
+
 网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。
 
 ## 7. 同行评审与其他外部意见（事实边界）

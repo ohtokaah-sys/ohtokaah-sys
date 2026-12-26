@@ -19,6 +19,8 @@
 
 最近一次复跑（本机实测，命令与 README 完全一致）见本文件末尾「复跑记录」。
 
+2026-12-26 校正注：上面两条原文是改造前的逐字存档，保留不改；其中「三个公开仓各有一条命令」实为 2 个公开仓 3 条命令（qing-plugins 两条、hermes-capability-forest 一条），README 中英文已改。
+
 ## 2. 门禁自检：探针自检与「条数不钉死」
 
 **原文（中文）**
@@ -128,3 +130,15 @@ RC=0
 三次 RC 均为 0。三条命令的实测值与 README 期望一致：`pass=6 fail=0 total=6` / `pass=22 fail=0 skip=0 total=22` / `pass=11 fail=0 of 11`。
 
 网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。
+
+## 7. 同行评审与其他外部意见（事实边界）
+
+- 本仓不是团队成果：没有公司资源，没有外部采用，也不代表任何公司的立场。
+- 个别同行评审意见确实存在：同批公开的 `hermes-capability-forest` 仓 Makefile 中注明，2026-12-15 收到过三方同行评审（§4 证据可核验比例、§5.6 复核时限闸等条目即按该意见补充）；评审人身份未公开。
+- 除此之外没有其他已知外部评审。
+
+**Peer review and other outside comments (facts only)**
+
+- These repositories are not team output: no company resources, no external adoption, and nothing here speaks for any company.
+- A few peer-review comments do exist: the Makefile of the companion public repository `hermes-capability-forest` notes that on 2026-12-15 a three-party peer review was received (the evidence-verifiability ratio (§4) and review-due gate (§5.6) entries were added in response); the reviewers are not named in public.
+- No other outside review is known.

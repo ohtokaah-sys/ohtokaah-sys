@@ -4,11 +4,11 @@
 
 **What it is**: an always-on AI working system — it reads materials, produces finished work, remembers across months, and runs jobs on a schedule.
 
-**Where it comes from**: one person, on their own machine, in a daily-use system shared with 6 family members, running these gates and context-engineering practices for more than a year; these repositories are the part that can be made public. There was no team review, no company resources, no external adoption — so there is no endorsement on offer here, only criteria: every capability points back to something it actually did, every command is on the page, and if your run does not match, I am the one who is wrong.
+**Where it comes from**: one person, on their own machine, in a daily-use system shared with 6 family members, running these gates and context-engineering practices for more than a year; these repositories are the part that can be made public. There were no company resources and no external adoption; individual peer-review comments, with their origins, are recorded in [docs/AUDIT.md](docs/AUDIT.md) — so there is no endorsement on offer here, only criteria: every capability points back to something it actually did, every command is on the page, and if your run does not match, I am the one who is wrong.
 
 ## How to run it in 5 minutes (from a fresh clone to a result)
 
-You do not need to read the two documents below first: each of the three public repositories has one command that goes from a fresh clone to a result, all within 5 minutes.
+You do not need to read the two documents below first: three commands across two public repositories (two in qing-plugins, one in hermes-capability-forest), each going from a fresh clone to a result, all within 5 minutes.
 
 All three commands were run one by one from empty directories on this machine on **2026-12-15** (Linux + bash + python3, system packages only); the full output then, and the re-run records of today, are in [docs/AUDIT.md](docs/AUDIT.md).
 
@@ -82,8 +82,8 @@ The two documents below answer only three things — **what it can do, to what d
 
 | Version | Document | Scale |
 |---|---|---|
-| Chinese (full) | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 17 capability categories · 272 entries (including 8 non-capability records) · 14 classes of known limitations |
-| English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 17 areas · about 272 entries · boundaries stated per row |
+| Chinese (full) | [小青能力快照_20261028.md](小青能力快照_20261028.md) | 13 capability categories (chapters 5–17) · 272 entries (including 8 non-capability records) · 14 classes of known limitations |
+| English (full) | [CAPABILITY-SNAPSHOT-EN-FULL.md](CAPABILITY-SNAPSHOT-EN-FULL.md) | 13 capability areas · about 272 entries · boundaries stated per row |
 
 > The filename keeps the first-edition date `2026-10-28` (stable external links); both documents carry **the 4th edition, 2026-12-20**.
 

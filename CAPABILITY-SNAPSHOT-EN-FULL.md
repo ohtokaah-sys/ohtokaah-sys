@@ -467,7 +467,7 @@ Listed so that coverage can be verified; they are not current capabilities:
 
 | Item | Value |
 |---|---|
-| Covered here | 264 capability rows (seventeen capability areas) + 8 non-capability records (Appendix B) = 272 rows. Basis: mechanical row count, 2026-12-20 |
+| Covered here | 264 capability rows (13 capability areas: the chapters among 5–17 that contain capability rows; counting method in the note below) + 8 non-capability records (Appendix B) = 272 rows. Basis: mechanical row count, 2026-12-20 |
 | Authoritative edition (read on 2026-12-20) | main body covered 243/243; appended judged 497/497; appended unjudged 0; capability rows 275 (including the 8 Appendix B rows) + 14 known limitations |
 | Registration entries in total | 740 (243 in the main body + 497 appended). Basis: live reading, 2026-12-20; this is the registration total, not the ledger-entry count |
 | Judgement-ledger entries | 497 (= the appended count, judged one by one; the 243 main-body entries are matched row by row and not counted twice). Basis: same reading |
@@ -478,6 +478,8 @@ Listed so that coverage can be verified; they are not current capabilities:
 | Reading the check | three numbers are always reported: main body covered / appended judged / appended unjudged; "fully covered" alone is not a pass |
 | Watermark | judgement as of 2026-12-20 (that day's reading: 243/243, 497/497, 0 unjudged); entries added later count only once judged |
 | Traceability | follow the "Ref" column back into the ledger, where each entry carries its last verification date and method |
+
+**Capability-area counting note**: among Chapters 5–17, 13 chapters contain capability rows (V 12 / VI 27 / VII 20 / VIII 14 / IX 10 / X 30 / XI 20 / XII 36 / XIII 20 / XIV 26 / XV 29 / XVI 13 / XVII 7), 264 rows in total. Recompute with `grep -cE '^\| *[0-9]+\.[0-9]+ *\|' CAPABILITY-SNAPSHOT-EN-FULL.md` → 264; grouping by the leading number gives 13 groups. Chapters III and IV contain no capability rows and are not counted as areas.
 
 **Maintenance rules**
 
@@ -490,7 +492,7 @@ Listed so that coverage can be verified; they are not current capabilities:
 
 | Version | Date | Change |
 |---|---|---|
-| v1 | 2026-10-28 | First full English edition, 243/243 coverage, seventeen areas |
+| v1 | 2026-10-28 | First full English edition, 243/243 coverage, thirteen capability areas |
 | v2 | 2026-10-28 | Covers the appended region: 25 new capability rows, 3 Appendix B entries; check now reports three numbers |
 | v4 | 2026-12-20 | Restores 16.16 (long-material panel review); every Appendix C figure recomputed from a live reading (the old 395 and 119 were the 2026-10-28 watermark and are void); header regains the three check numbers and as_of |
 | — | — | Note: English v2 == Chinese v3 (same edition, earlier numbering); from v4 the English edition number follows the Chinese one. |

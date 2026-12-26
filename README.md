@@ -27,7 +27,7 @@ git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plug
 一条命令吐出**当前全部**检查的结果（条数以命令现读为准），stdout 只有一段 JSON（结构化、可直接给机器读）。
 
 ```bash
-git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
+git clone --depth 2 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
 ```
 
 期望末段：`"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`，RC=0。

@@ -129,6 +129,8 @@ RC=0
 
 三次 RC 均为 0。三条命令的实测值与 README 期望一致：`pass=6 fail=0 total=6` / `pass=22 fail=0 skip=0 total=22` / `pass=11 fail=0 of 11`。
 
+> 2026-12-26 复跑（迭代8 R1）：第二条命令的期望值已随代码现数变为 `pass=23 fail=0 skip=0 total=23`（本机 fresh clone `--depth 2` 实测 RC=0）；README 命令块已把该条 `--depth 1` 改成 `--depth 2`（`declaration` 检查需要 `HEAD~1`）。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。森林仓那条本次未复跑。
+
 网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。
 
 ## 7. 同行评审与其他外部意见（事实边界）

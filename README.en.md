@@ -27,7 +27,7 @@ Expected output (includes): `SUMMARY pass=6 fail=0 total=6`, RC=0.
 One command prints the results of **all current** checks (count as printed by the command); stdout is a single JSON block (structured, directly machine-readable).
 
 ```bash
-git clone --depth 1 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
+git clone --depth 2 https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && python3 tools/ci_entry.py --json
 ```
 
 Expected tail: `"summary": {"fail": 0, "skip": 0}, "rc": 0, "partial": false}`, RC=0.

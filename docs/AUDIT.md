@@ -133,7 +133,7 @@ RC=0
 
 > 2026-12-27 复跑（迭代9 R4）：第二条命令的期望值随代码现数变为 `pass=27 fail=0 skip=0 total=27`（R3b/R3c 新增 `declarations` 与 `attack_surface` 两步）；且该条命令改为**全量 clone**（去掉 `--depth 2`）——`gen_declarations --check` 需 `git log --all` 全历史别名计数，shallow clone 下现算只见可见提交（会得 0），自 2026-12-27 起 shallow 一律返回 `UNVERIFIED` rc=2（不误红、不装绿），full clone 才严格 `--check`。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。
 
-> 2026-12-27 复跑（迭代10 R4）：第二条命令的期望值随代码现数变为 `pass=30 fail=0 skip=0 unverified=0 total=30`（T6 接线新增 `generalization`（三态出口/provider e2e/scope e2e）、`attack_battery`、`portability_literals` 三步）；qing-plugins 引用 `4149cdad` → **`17a7590`**（iter10 T7 最终基线；anchor 由 `release-gate.policy.yaml` 的 `anchor.provider=api`（ls-remote 受保护 ref）解析——本地无 CI 事件负载；CI 上建议 `provider=event`）。`attack_battery --tree .` = `reproduced=0 guarded=28 error=0 controls_ok=True`。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。
+> 2026-12-27 复跑（迭代10 R4）：第二条命令的期望值随代码现数变为 `pass=30 fail=0 skip=0 unverified=0 total=30`（T6 接线新增 `generalization`（三态出口/provider e2e/scope e2e）、`attack_battery`、`portability_literals` 三步）；qing-plugins 引用 `4149cdad` → **`6b103b7`**（iter10 T7 最终基线；anchor 由 `release-gate.policy.yaml` 的 `anchor.provider=api`（ls-remote 受保护 ref）解析——本地无 CI 事件负载；CI 上建议 `provider=event`）。`attack_battery --tree .` = `reproduced=0 guarded=28 error=0 controls_ok=True`。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。
 
 网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。
 

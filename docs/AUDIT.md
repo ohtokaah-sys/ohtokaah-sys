@@ -135,6 +135,8 @@ RC=0
 
 > 2026-12-27 复跑（迭代10 R4）：第二条命令的期望值随代码现数变为 `pass=30 fail=0 skip=0 unverified=0 total=30`（T6 接线新增 `generalization`（三态出口/provider e2e/scope e2e）、`attack_battery`、`portability_literals` 三步）；qing-plugins 引用 `4149cdad` → **`223de89`**（iter10 T7 最终基线；anchor 由 `release-gate.policy.yaml` 的 `anchor.provider=api`（ls-remote 受保护 ref）解析——本地无 CI 事件负载；CI 上建议 `provider=event`）。`attack_battery --tree .` = `reproduced=0 guarded=28 error=0 controls_ok=True`。前门 `python3 -m tools.front_door_check --strict` 复跑 `pass=6 fail=0 total=6` RC=0。
 
+> 2026-12-30 迭代12 T12-7 更新 pin：qing-plugins 引用 `223de89` → **`5a0e1b0e744252cde358444419dfc3545c6da2ec`**（`iter12/p1-fixes` 分支的文档提交；代码基线 `e3edb78` = T12-9+T12-10，`git rev-list --count 6774267..HEAD`=62；本轮不 push，主控合并后远端 main 以 `git ls-remote origin main` 为准）。README 的 5 分钟块已加固定 checkout 命令。**本轮未复跑三条 quickstart 命令**（README 期望值仍为 2026-12-27 实测：前门 6/6、ci_entry 当时 30 步、森林 cm01 11/11；`python3 tools/ci_entry.py --list` 现读 21 步名目——与 summary 的 total 口径不同，以 `--json` 回显为准）。
+
 网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。
 
 ## 7. 同行评审与其他外部意见（事实边界）

@@ -12,6 +12,8 @@
 
 三条命令于 **2026-12-15** 在本机（Linux + bash + python3，只用系统自带包）从空目录逐个跑过；当时的完整输出与今天的复跑记录见 [docs/AUDIT.md](docs/AUDIT.md)。
 
+> qing-plugins 引用基线：**`5a0e1b0e744252cde358444419dfc3545c6da2ec`**（2026-12-30 迭代12 T12-7 文档轮；复跑时可先 `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout 5a0e1b0e744252cde358444419dfc3545c6da2ec` 固定到该提交；若只跟随 main，条数以命令现读为准）。
+
 ### 1. 机械门禁自检 · qing-plugins
 
 6 条门禁自检；末段打印 `SUMMARY`。

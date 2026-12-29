@@ -12,6 +12,8 @@ You do not need to read the two documents below first: three commands across two
 
 All three commands were run one by one from empty directories on this machine on **2026-12-15** (Linux + bash + python3, system packages only); the full output then, and the re-run records of today, are in [docs/AUDIT.md](docs/AUDIT.md).
 
+> qing-plugins pinned baseline: **`5a0e1b0e744252cde358444419dfc3545c6da2ec`** (2026-12-30 iteration-12 T12-7 docs round; to re-run, first `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout 5a0e1b0e744252cde358444419dfc3545c6da2ec`; if you just follow main, counts are whatever the commands print).
+
 ### 1. Mechanical gate self-check · qing-plugins
 
 6 gate self-checks; the `SUMMARY` block is printed at the end.

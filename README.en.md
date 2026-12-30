@@ -12,7 +12,7 @@ You do not need to read the two documents below first: three commands across two
 
 All three commands were run one by one from empty directories on this machine on **2026-12-15** (Linux + bash + python3, system packages only); the full output then, and the re-run records of today, are in [docs/AUDIT.md](docs/AUDIT.md).
 
-> qing-plugins pinned baseline: **`9f10b1b21eddc735f575bf5ff54c52d54244908c`** (2026-12-30 iteration-12 T12-7 docs round; to re-run, first `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout 9f10b1b21eddc735f575bf5ff54c52d54244908c`; if you just follow main, counts are whatever the commands print).
+> qing-plugins pinned baseline: **`965b6a484f98e1bd1f681f095889a1e4535a1127`** (2026-12-30 iteration-13 final docs round, pushed to remote main; to re-run, first `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout 965b6a484f98e1bd1f681f095889a1e4535a1127`; if you just follow main, counts are whatever the commands print). Iteration-13 closure: 50 selftest modules (clean-env runner 50/45/0/5, 388.9s @ deb357b / 392.5s @ 965b6a4), 504 tracked files, CI run 52694833897 6/6 success.
 
 ### 1. Mechanical gate self-check · qing-plugins
 

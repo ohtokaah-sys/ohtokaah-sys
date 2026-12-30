@@ -139,6 +139,8 @@ RC=0
 
 网络出口说明：当天本机直连 GitHub 出现 GnuTLS 抖动（clone 连续失败），三次运行都经本机自身 SOCKS5 出口（`https_proxy=socks5h://127.0.0.1:1080`）拉取；除出口之外命令一字未改，期望数字也未因出口不同而变。
 
+> 2026-12-30 迭代13 更新 pin（重钉 965b6a4）：qing-plugins 引用 `9f10b1b` → **`965b6a484f98e1bd1f681f095889a1e4535a1127`**（短 `965b6a4`，已 push 到远端 main，`git ls-remote origin main` 回读确认；相对 `6774267` 共 105 个提交：代码 `deb357b` = B1–B6，B3fix `34392dd`/`deb357b`，文档 `f0929a3`，B7fix `ff7e3f0`/`965b6a4` 把 `KNOWN_LIMITS*.md` 入 neutral 文档白名单并重生成 manifest digest）。口径：50 个 selftest 模块、clean-env runner 50/45/0/5（verify9 388.9s @ `deb357b`；B7fix clean 392.5s @ `965b6a4`）、tracked 504、manifest 33 items rc0、quality 205/0、ci_checks 15/15、t13b3 19/19、t4dfix3 10/10、attack battery guarded=28 error=0；CI run `52694833897` 6/6 jobs success（headSha `965b6a4`，2026-12-30 `gh run view` 回读）、gate-shadow `52694833791` success。**本轮未复跑三条 quickstart 命令**（README 期望值仍按 2026-12-27 实测口径；`ci_entry --json` 条数以命令现读为准）。enforcement 仍未启用（F01/F04/F06/F10 为平台残余）。
+
 ## 7. 同行评审与其他外部意见（事实边界）
 
 - 本仓不是团队成果：没有公司资源，没有外部采用，也不代表任何公司的立场。

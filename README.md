@@ -12,7 +12,7 @@
 
 三条命令于 **2026-12-15** 在本机（Linux + bash + python3，只用系统自带包）从空目录逐个跑过；当时的完整输出与今天的复跑记录见 [docs/AUDIT.md](docs/AUDIT.md)。
 
-> qing-plugins 引用基线：**`3e056e590bf03e99459838def149158fc81f2460`**（2026-12-30 迭代13 最终 docs 口径修正提交，docs-only，已 push 到远端 main；复跑时可先 `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout 3e056e590bf03e99459838def149158fc81f2460` 固定到该提交；若只跟随 main，条数以命令现读为准）。迭代13 收口：50 个 selftest 模块（clean-env runner 50/45/0/5，388.9s @ deb357b / 392.5s @ 965b6a4）、tracked 504、106 commits over 6774267、CI run 52706211133 6/6 success（headSha 3e056e5；gate-shadow 52706211263 success）。
+> qing-plugins 引用基线：**`4e802c163f9087fb84edac24fa2bf8e1d87be2ed`**（短 `4e802c1`，2026-12-30 迭代14 最终基线，已 push 到远端 main；复跑时可先 `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout 4e802c163f9087fb84edac24fa2bf8e1d87be2ed` 固定到该提交；若只跟随 main，条数以命令现读为准）。迭代14 收口：51 个 selftest 模块（50 + 聚合 selftest；clean-env runner 51/46/0/5，392.8s @ 246a2e6，区间至并发 510.7s）、tracked 505、140 commits over 6774267；ci run 52768241130 回读为未通过（portable 3.11 declaration_consistency 报 UNVERIFIED(no-base-anchor) rc=2，已报主控待复跑）、gate-shadow 52768241127 success；前序 3e056e5 的 ci run 52706211133 6/6 success。残余：YAML-only env_policy/attack_surface 仍 rc2、--profile 仅 blackbox、第三方 39/50、base 快照无锚 P2、ci_boundary 66 不在 51 runner、t12fix4f 并发子步超时。
 
 ### 1. 机械门禁自检 · qing-plugins
 

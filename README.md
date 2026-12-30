@@ -12,7 +12,7 @@
 
 三条命令于 **2026-12-15** 在本机（Linux + bash + python3，只用系统自带包）从空目录逐个跑过；当时的完整输出与今天的复跑记录见 [docs/AUDIT.md](docs/AUDIT.md)。
 
-> qing-plugins 引用基线：**`e9e93e5a4b9e46cd0b5c7b4649c2b3e217eb8925`**（短 `e9e93e5`，2026-12-30 迭代14 最终终态，已 push 到远端 main；复跑时可先 `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout e9e93e5a4b9e46cd0b5c7b4649c2b3e217eb8925` 固定到该提交；若只跟随 main，条数以命令现读为准）。迭代14 收口：51 个 selftest 模块（50 + 聚合 selftest；clean-env runner 以 CI full 绿为准，主控回显 51/46/0/5 392.8s@246a2e6）、tracked 505、148 commits over 6774267；ci run 52782097212 **6/6 completed success**（portable 3.10/3.11/3.12、secrets、full、evidence；headSha e9e93e5）、gate-shadow 52782097279 completed success。残余：YAML-only env_policy/attack_surface 仍 rc2、--profile 仅 blackbox、第三方 39/50、base 快照无锚 P2、ci_boundary 66 不在 51 runner、t12fix4f 子步超时已 300s。
+> qing-plugins 引用基线：**`a05d86e90efd6150b3c4a8b5540c9f5fcf118544`**（短 `a05d86e`，2026-12-30 最终 HEAD，docs-only，已 push 到远端 main；代码/CI 基线为 `e9e93e5`（148 commits；CI 52782097212 6/6）；复跑时可先 `git clone https://github.com/ohtokaah-sys/qing-plugins && cd qing-plugins && git checkout a05d86e90efd6150b3c4a8b5540c9f5fcf118544`；若只跟随 main，条数以命令现读为准）。149 commits over 6774267；tracked 505；51 个 selftest 模块（50 + 聚合 selftest）；ci run 52796985845 收口回读时 in_progress（portable 3.10/3.11/3.12+secrets success，full/evidence 进行中；未写绿）、gate-shadow 52796985866 success。残余：YAML-only env_policy/attack_surface 仍 rc2、--profile 仅 blackbox、第三方 39/50、base 快照无锚 P2、ci_boundary 66 不在 51 runner、t12fix4f 子步超时已 300s。
 
 ### 1. 机械门禁自检 · qing-plugins
 

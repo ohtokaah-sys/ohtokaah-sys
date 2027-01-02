@@ -7,7 +7,8 @@ README 里只放当前口径与算式；被改掉的旧说法、为什么改、�
 - README.md / README.en.md / docs/AUDIT.md：「全部自有公开仓」由 9 个改 10 个，补上 `gate-platform-selftest`（迭代 11 MU-17 门禁平台语义自测仓，2026-12-28 推送；5 个 MU-17 探针 PR 于 2027-01-02 关闭）。加 1 个上游 fork（`hermes-agent-1`）共 11 个公开仓。
 - docs/AUDIT.md 的 `gh repo list` 现读回显块换成 2027-01-02 现读（11 行，含 1 fork）；旧说法「9 个 = 全部（2026-12-15 现读）」作废。
 - 状态仍按原三条口径判：新补的这条 2026-12 有提交、README 无退役自述 ⇒ 现役。
-- 同轮修 CI：README 双语第 2 条自检命令的 `git clone` 加 `--depth 1` —— 此前 front-door 连续两次失败均为该全量克隆 120s 网络超时（attempts=3 全 timed out；第 1 条已带 `--depth 1` 且 PASS）。
+- 同轮修 CI：README 双语第 2 条自检命令的 `git clone` 加 `--depth 1`；front-door workflow 的单条超时由默认 120s 提到 300s（仍跑两遍，两遍都红才算红，不放宽数字判定）。
+  依据：791b8e5 / e6d21e6 两个 run 的失败都是 README.md:31 + README.en.md:31 的 `git clone` 120s 超时（attempts=3 全 timed out），`front_door/cli.py` 注记「README 第 2 条本机实测 65s，60s 会周期性假红」。`--depth 1` 没解决，故提 `--timeout 300`。
 
 ## 2026-12-20 · 能力快照第 4 版（对外版）
 

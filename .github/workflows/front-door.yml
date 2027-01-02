@@ -15,7 +15,7 @@ permissions:
 jobs:
   numbers:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -28,6 +28,7 @@ jobs:
         # 不放宽判定——两遍都红才算红；也不加 continue-on-error。
         # 不使用 --allow-upstream-fail：README 前门所跑的仓（含本账号自有仓）判红就是红，
         # 不把「被跑的命令自己判红」降为 WARN。
-        # 单条超时 300s：README 第 2 条含 git clone（作者机 65s），CI runner 上 120s 默认值会周期性
-        # 假红（见 front_door/cli.py 注记）；只放宽执行等待，不放宽数字判定。
-        run: python3 -m tools.front_door_check --timeout 300 || python3 -m tools.front_door_check --timeout 300
+        # 单条超时 1500s：README 第 2 条 `tools/ci_entry.py --json` 是整仓九步 CI（含 30 分钟切片样例），
+        # 本机实测 >8m20s（timeout 500 仍未完，RC=124）；原 120s 默认值必红、300s 也红且 3 次重试把
+        # 20 分钟 job 时限撑爆（run 53270049158 cancelled）。只放宽执行等待，不放宽数字判定。
+        run: python3 -m tools.front_door_check --timeout 1500 || python3 -m tools.front_door_check --timeout 1500

@@ -107,12 +107,13 @@ qing-plugins（门禁实现·主仓）
 
 ## 自有公开仓
 
-下列 9 个仓是本账号当前**全部自有公开仓**；另有 1 个上游 fork（[hermes-agent-1](https://github.com/ohtokaah-sys/hermes-agent-1)，用于向上游提交 PR），不计入自有仓。状态口径（现役 / 归档 / 早期）与复跑命令见 [docs/AUDIT.md](docs/AUDIT.md)。
+下列 10 个仓是本账号当前**全部自有公开仓**（2027-01-02 现读）；另有 1 个上游 fork（[hermes-agent-1](https://github.com/ohtokaah-sys/hermes-agent-1)，用于向上游提交 PR），不计入自有仓。状态口径（现役 / 归档 / 早期实现）与复跑命令见 [docs/AUDIT.md](docs/AUDIT.md)。
 
 | 仓库 | 内容 | 先看哪个 | 状态 |
 |---|---|---|---|
 | [hermes-progressive-disclosure](https://github.com/ohtokaah-sys/hermes-progressive-disclosure) | 上下文工程案例：239KB → 34KB 的做法、数字与代码片段 | ← 建议从这里进 | 现役 |
 | [qing-plugins](https://github.com/ohtokaah-sys/qing-plugins) | 网关层机械门禁插件集（9 个包：3 个拦截、2 个已退役、4 个建议/提醒/观测；含测试与 CI） | 想看代码 | 现役 |
+| [gate-platform-selftest](https://github.com/ohtokaah-sys/gate-platform-selftest) | 门禁平台语义自测仓（迭代 11 MU-17：PR 形态探针） | 想看自测夹具 | 现役 |
 | [hermes-qing](https://github.com/ohtokaah-sys/hermes-qing) | 为什么这么设计：三条命题 + 32 处定制点 | 想看判断 | 现役 |
 | [hermes-capability-forest](https://github.com/ohtokaah-sys/hermes-capability-forest) | 能力地图证据层：每条含判据/失败模式/可移植性/证据（条数以该仓 `capabilities/CM-*.md` 现读为准） | 想看边界 | 现役 |
 | [ppt-master-kit](https://github.com/ohtokaah-sys/ppt-master-kit) | PPT 设计 DNA 工具链：抽取 / 映射 / 对比 / 重做 | 想看工具链 | 现役 |

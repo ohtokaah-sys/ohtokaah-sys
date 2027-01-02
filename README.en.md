@@ -107,12 +107,13 @@ A note on basis: these two sets of figures are the only absolute numbers in the 
 
 ## Self-owned public repositories
 
-The following 9 repositories are this account's **full set of self-owned public repositories**; there is also 1 upstream fork ([hermes-agent-1](https://github.com/ohtokaah-sys/hermes-agent-1), used for pull requests to the upstream), not counted among the self-owned repositories. The status basis (active / archived / early) and the re-run command are in [docs/AUDIT.md](docs/AUDIT.md).
+The following 10 repositories are this account's **full set of self-owned public repositories** (read live 2027-01-02); there is also 1 upstream fork ([hermes-agent-1](https://github.com/ohtokaah-sys/hermes-agent-1), used for pull requests to the upstream), not counted among the self-owned repositories. The status basis (active / archived / early implementation) and the re-run command are in [docs/AUDIT.md](docs/AUDIT.md).
 
 | Repository | Contents | Where to start | Status |
 |---|---|---|---|
 | [hermes-progressive-disclosure](https://github.com/ohtokaah-sys/hermes-progressive-disclosure) | Context-engineering case study: how 239KB became 34KB, with figures and code excerpts | ← recommended entry point | active |
 | [qing-plugins](https://github.com/ohtokaah-sys/qing-plugins) | Gateway-layer mechanical gate plugin set (9 packages: 3 interception, 2 retired, 4 advisory/reminder/observability; tests and CI included) | you want to see code | active |
+| [gate-platform-selftest](https://github.com/ohtokaah-sys/gate-platform-selftest) | Self-test repository for gate-platform semantics (iteration 11 MU-17: PR-shaped probes) | you want to see the self-test fixture | active |
 | [hermes-qing](https://github.com/ohtokaah-sys/hermes-qing) | Why it is designed this way: three propositions + 32 customization points | you want to see the judgement | active |
 | [hermes-capability-forest](https://github.com/ohtokaah-sys/hermes-capability-forest) | Evidence layer of the capability map: each capability with enforcement rules / failure modes / portability / evidence (count as read live from that repo's `capabilities/CM-*.md`) | you want to see the boundaries | active |
 | [ppt-master-kit](https://github.com/ohtokaah-sys/ppt-master-kit) | PPT design-DNA toolchain: extract / map / compare / redo | you want to see the toolchain | active |
